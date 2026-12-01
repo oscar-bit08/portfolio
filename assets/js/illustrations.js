@@ -109,8 +109,8 @@
         </div>
         ${pastille("globe", "Anglais B2", 0, 12, 0)}
         ${pastille("server", "15+ postes", 66, 4, .9)}
-        ${pastille("folder", "9 projets", 62, 94, 1.6)}
-        ${pastille("briefcase", "Revente Vinted", 2, 94, .4)}
+        ${pastille("folder", "14 réalisations", 58, 94, 1.6)}
+        ${pastille("briefcase", "Revente Vinted", 2, 94, .4, true)}
       </div>`;
     },
 

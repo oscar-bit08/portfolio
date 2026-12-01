@@ -67,6 +67,7 @@ Chaque fichier commence par un bloc de commentaires qui explique son rôle, et c
 **Tout se passe dans `assets/js/data.js`**, aucun autre fichier n'est à toucher :
 
 - **Ajouter un projet** : copier un bloc de `realisations`, changer l'`id`, le titre, les sections. Il apparaît automatiquement comme un nouveau fichier dans l'éditeur Réalisations.
+- **Ajouter un TP du BTS SIO** : même chose avec `type: "scolaire"` et `cursus: "bts"` : il se range dans la section « Scolaire · BTS SIO ». Le champ `sujet` ajoute un lien vers l'énoncé, et le champ `demo` (pour un projet) un lien vers une version en ligne.
 - **Ajouter une compétence** : copier un bloc de `competences.liste`. Elle apparaît automatiquement comme un nouveau point du graphe : un disque noir cerclé de sa `couleur`, avec au centre le logo du logiciel (champ facultatif `logo`, par exemple `blender`, voir `MARQUES` dans `icons.js`) ou, à défaut, son `icone` ; le champ `projets` contient les `id` des réalisations liées : elles deviennent cliquables dans le détail, et deux compétences qui partagent un projet sont reliées par des pointillés.
 - **Ajuster un niveau** : champ `niveau` de 1 (Notions) à 4 (Avancé) — c'est aussi la taille du point.
 - **Renommer un domaine** : `competences.categories` (`nom` pour la légende, `court` pour l'étiquette posée sur le graphe).

@@ -77,6 +77,13 @@
     const lien = p.lien
       ? `<a class="doc-link" href="${OS.esc(p.lien)}" target="_blank" rel="noopener noreferrer">${OS.brandIcon("github", 16)} Voir le code source sur GitHub ${OS.icon("external", { taille: 13 })}</a>`
       : `<span class="doc-muted">Code source non publié</span>`;
+    // Lignes facultatives : démo en ligne (champ demo) et énoncé d'un TP (champ sujet)
+    const ext = (url, texte, icone) =>
+      `<a class="doc-link" href="${OS.esc(url)}" target="_blank" rel="noopener noreferrer">${OS.icon(icone, { taille: 15 })} ${texte} ${OS.icon("external", { taille: 13 })}</a>`;
+    const demo = p.demo ? `<dt>Démo</dt><dd>${ext(p.demo, "Ouvrir le projet en ligne", "globe")}</dd>` : "";
+    const sujet = p.sujet ? `<dt>Sujet</dt><dd>${ext(p.sujet, "Lire l'énoncé du TP", "file")}</dd>` : "";
+    // Un TP n'a pas de code publié : la ligne « Code source » n'est alors pas affichée
+    const code = p.lien || !p.sujet ? `<dt>Code source</dt><dd>${lien}</dd>` : "";
 
     return `
       <header class="doc-head">
@@ -88,7 +95,7 @@
       <dl class="doc-meta">
         <dt>Type</dt><dd>${OS.esc(p.contexte)}</dd>
         <dt>Technologies</dt><dd>${p.technos.map((t) => `<span class="doc-tag">${OS.esc(t)}</span>`).join(" ")}</dd>
-        <dt>Code source</dt><dd>${lien}</dd>
+        ${demo}${sujet}${code}
       </dl>
 
       ${p.sections.map((s) => `
@@ -102,6 +109,19 @@
         <span>${OS.esc(p.fichier)}</span>
       </footer>`;
   }
+
+  /* -------------------------------------------------------------------
+     SECTIONS DE LA BIBLIOTHÈQUE
+     -------------------------------------------------------------------
+     Les documents sont rangés par section, dans cet ordre. Un projet
+     scolaire va dans « BTS SIO » si son champ cursus vaut "bts" (data.js),
+     sinon dans « Lycée ».
+     ------------------------------------------------------------------- */
+  const SECTIONS = [
+    { titre: "Scolaire · BTS SIO", sousTitre: "Travaux pratiques",    contient: (p) => p.type === "scolaire" && p.cursus === "bts" },
+    { titre: "Scolaire · Lycée",   sousTitre: "Spécialité NSI",       contient: (p) => p.type === "scolaire" && p.cursus !== "bts" },
+    { titre: "Personnel",          sousTitre: "Projets sur mon temps libre", contient: (p) => p.type !== "scolaire" }
+  ];
 
   /* -------------------------------------------------------------------
      MINIATURE D'UN FICHIER (vue Bibliothèque)
@@ -152,15 +172,15 @@
             <div class="editor__filters">
               <div class="seg" role="tablist" aria-label="Filtrer les projets">
                 <button type="button" role="tab" data-filtre="tous">Tous</button>
-                <button type="button" role="tab" data-filtre="scolaire">Scolaires</button>
-                <button type="button" role="tab" data-filtre="perso">Personnels</button>
+                <button type="button" role="tab" data-filtre="scolaire">Scolaire</button>
+                <button type="button" role="tab" data-filtre="perso">Personnel</button>
               </div>
               <span class="editor__hint">Cliquez sur un fichier pour l'ouvrir</span>
             </div>
-            <div class="editor__grid"></div>
+            <div class="editor__groups"></div>
           </div>`;
 
-        const grille = corps.querySelector(".editor__grid");
+        const zone = corps.querySelector(".editor__groups");
         const champ = corps.querySelector(".editor__search input");
         champ.value = recherche;
 
@@ -170,8 +190,18 @@
             (filtre === "tous" || p.type === filtre) &&
             (!r || [p.titre, p.resume, p.fichier, ...p.technos].join(" ").toLowerCase().includes(r))
           );
-          grille.innerHTML = visibles.length
-            ? visibles.map(miniature).join("")
+          // Une section par groupe, dans l'ordre de SECTIONS ; les sections vides sont masquées
+          zone.innerHTML = visibles.length
+            ? SECTIONS.map((s) => {
+                const docs = visibles.filter(s.contient);
+                if (!docs.length) return "";
+                return `
+                  <section class="editor__group" aria-label="${OS.esc(s.titre)}">
+                    <h3 class="editor__group-title">${OS.esc(s.titre)} <small>${OS.esc(s.sousTitre)}</small>
+                      <b>${docs.length} document${docs.length > 1 ? "s" : ""}</b></h3>
+                    <div class="editor__grid">${docs.map(miniature).join("")}</div>
+                  </section>`;
+              }).join("")
             : `<p class="editor__empty">Aucun document ne correspond à votre recherche.</p>`;
           corps.querySelectorAll("[data-filtre]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.filtre === filtre)));
         };

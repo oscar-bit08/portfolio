@@ -83,11 +83,11 @@ window.PORTFOLIO = {
         "Je me forme en continu à travers mes projets personnels : bots Python, serveur cloud sous Docker, applications web. En ce moment, je me forme à <strong>Claude Code</strong> et à la <strong>création d'agents IA</strong>."
       ],
       // Uniquement des FAITS vérifiables (pas de qualités du type « rigoureux »).
-      // Penser à mettre à jour « 9 projets » si une réalisation est ajoutée.
+      // Penser à mettre à jour « 14 réalisations » si un document est ajouté.
       atouts: [
         { icone: "globe",     titre: "Anglais B2",           texte: "À l'aise à l'écrit comme à l'oral" },
         { icone: "server",    titre: "15+ postes déployés",  texte: "Windows 10/11, en stage à la mairie de Caluire" },
-        { icone: "folder",    titre: "9 projets réalisés",   texte: "Python, web, Docker : voir l'appli Réalisations" },
+        { icone: "folder",    titre: "14 réalisations",      texte: "Projets et TP : voir l'appli Réalisations" },
         { icone: "briefcase", titre: "Achat-revente en ligne", texte: "Activité personnelle sur Vinted" }
       ]
     },
@@ -253,7 +253,7 @@ window.PORTFOLIO = {
           "Générer des pages côté serveur avec des templates Jinja2"
         ],
         outils: ["HTML5", "CSS3", "JavaScript", "Leaflet.js", "Jinja2", "VS Code"],
-        projets: ["oscar-os", "quartiers-lyon", "site-voitures", "plateforme-interactive"]
+        projets: ["oscar-os", "jardin-lego-3d", "quartiers-lyon", "site-voitures", "plateforme-interactive"]
       },
       {
         id: "git",
@@ -283,12 +283,13 @@ window.PORTFOLIO = {
         maitrise: [
           "Installer des systèmes d'exploitation Windows et Linux",
           "Installer et configurer un serveur Ubuntu",
+          "Créer une machine virtuelle sous VirtualBox et gérer ses instantanés",
           "Déployer et configurer des postes Windows 10/11 (plus de 15 postes en stage)",
           "Créer des clés USB bootables avec Rufus",
           "Active Directory (notions)"
         ],
-        outils: ["Windows 10/11", "Ubuntu", "Rufus", "Active Directory"],
-        projets: ["serveur-cloud"],
+        outils: ["Windows 10/11", "Ubuntu", "VirtualBox", "Rufus", "Active Directory"],
+        projets: ["tp-vm-ubuntu", "serveur-cloud"],
         contextes: ["Stage d'observation — Mairie de Caluire (juin 2024)"]
       },
       {
@@ -304,10 +305,11 @@ window.PORTFOLIO = {
           "Résoudre des incidents Windows 10/11 (assistance niveau 1-2)",
           "Optimiser les performances logicielles d'un poste",
           "Démonter et réparer des PC et des smartphones",
+          "Démonter et remonter une tour complète, puis diagnostiquer le démarrage (POST, BIOS / UEFI)",
           "Installer et configurer des postes et leurs périphériques"
         ],
         outils: ["Windows", "Linux", "Rufus"],
-        projets: [],
+        projets: ["tp-demontage-pc"],
         contextes: [
           "Stage d'observation — Mairie de Caluire (juin 2024)",
           "Stage d'observation — CGI Lyon (janv. – févr. 2023)"
@@ -325,10 +327,11 @@ window.PORTFOLIO = {
           "Modèle TCP/IP et adressage IP (notions)",
           "Configuration de périphériques réseau en milieu scolaire",
           "Active Directory (notions)",
-          "Architecture client-serveur et requêtes HTTP GET/POST"
+          "Architecture client-serveur et requêtes HTTP GET/POST",
+          "Analyser une capture réseau avec Wireshark (TCP, HTTP, FTP, DNS)"
         ],
-        outils: ["TCP/IP", "Active Directory", "HTTP"],
-        projets: ["quartiers-lyon"],
+        outils: ["TCP/IP", "Wireshark", "Active Directory", "HTTP"],
+        projets: ["tp-wireshark-intrusion", "tp-scanner-rust", "quartiers-lyon"],
         contextes: ["Stage d'observation — Mairie de Caluire (juin 2024)"]
       },
       {
@@ -345,7 +348,7 @@ window.PORTFOLIO = {
           "Automatiser le déploiement et la maintenance de services"
         ],
         outils: ["Bash", "Ubuntu"],
-        projets: ["serveur-cloud", "plateforme-echange"]
+        projets: ["tp-vm-ubuntu", "serveur-cloud", "plateforme-echange"]
       },
       {
         id: "docker",
@@ -362,7 +365,25 @@ window.PORTFOLIO = {
           "Comprendre l'intérêt de l'isolation des services"
         ],
         outils: ["Docker", "Ubuntu"],
-        projets: ["serveur-cloud"]
+        projets: ["serveur-cloud", "tp-scanner-rust"]
+      },
+      {
+        id: "cyber",
+        nom: "Cybersécurité",
+        categorie: "sys",
+        icone: "shield",
+        couleur: "#cbd5e1",
+        resume: "Comprendre les attaques pour mieux s'en défendre : scans, intrusions, mots de passe.",
+        niveau: 2,
+        maitrise: [
+          "Analyser une capture réseau avec Wireshark pour reconstituer une attaque",
+          "Coder un scanner de ports en Rust et étudier sa détection côté défenseur",
+          "Tester la robustesse de mots de passe hachés avec John the Ripper",
+          "Connaître les parades : chiffrement, hachage salé, MFA, Fail2ban, segmentation",
+          "Respecter le cadre légal : tests uniquement en laboratoire isolé ou avec autorisation écrite"
+        ],
+        outils: ["Wireshark", "John the Ripper", "Rust", "Docker", "CyberChef"],
+        projets: ["tp-wireshark-intrusion", "tp-scanner-rust"]
       },
       {
         id: "sql",
@@ -435,7 +456,7 @@ window.PORTFOLIO = {
           "Associer programmation et création numérique"
         ],
         outils: ["Blender"],
-        projets: [],
+        projets: ["jardin-lego-3d"],
         contextes: ["TUMO — initiation programmation & modélisation 3D (oct. 2023 – juil. 2025)"]
       }
     ]
@@ -449,6 +470,11 @@ window.PORTFOLIO = {
        contexte (étiquette), emplacement (chemin affiché sous le nom),
        couleur (bandeau de la miniature), technos, lien (GitHub ou null),
        resume, sections.
+     Champs facultatifs :
+       cursus → "bts" pour un TP de BTS SIO (section « Scolaire · BTS SIO »),
+                sinon un projet scolaire est rangé dans « Scolaire · Lycée » ;
+       sujet  → lien vers l'énoncé d'un TP ;
+       demo   → lien vers une version du projet utilisable en ligne.
      Une section = { titre, blocs } ; types de blocs disponibles :
        { type: "p",       texte: "…" }                         paragraphe
        { type: "liste",   items: ["…", "…"] }                  liste à puces
@@ -766,6 +792,255 @@ window.PORTFOLIO = {
         ]},
         { titre: "Compétences mobilisées", blocs: [
           { type: "liste", items: ["Structures de données", "Algorithmes de parcours", "Lecture de fichiers CSV"] }
+        ]}
+      ]
+    },
+    /* ----- TP du BTS SIO (section « Scolaire · BTS SIO ») -----
+       cursus: "bts" → rangés à part des projets de lycée.
+       sujet  → lien vers l'énoncé du TP (affiché à la place du code source). */
+    {
+      id: "tp-scanner-rust",
+      fichier: "TP_Scanner_Reseau_Rust.md",
+      titre: "Le ver en Rust : un scanner réseau pour comprendre et défendre",
+      type: "scolaire",
+      cursus: "bts",
+      contexte: "TP · BTS SIO",
+      emplacement: "BTS SIO › 1re année › Cybersécurité",
+      couleur: "#ce422b",
+      technos: ["Rust", "Tokio", "Docker", "Wireshark"],
+      lien: null,
+      sujet: "https://www.reussirmonbtssio.com/tp/ver-en-rust",
+      resume: "Un scanner de ports codé en Rust, d'abord sur ma propre machine puis dans un laboratoire Docker isolé, pour comprendre comment un ver informatique trouve ses cibles… et comment le détecter.",
+      sections: [
+        { titre: "Contexte & cadre", blocs: [
+          { type: "p", texte: "TP en deux séances, en première année de BTS SIO, sur le principe « comprendre pour défendre ». Tout se déroule dans un cadre maîtrisé : ma propre machine (127.0.0.1), puis un réseau Docker isolé, sans accès à Internet." },
+          { type: "note", texte: "Le TP commence par le cadre légal : scanner un réseau sans autorisation écrite est une infraction (articles 323-1 à 323-3 du Code pénal)." }
+        ]},
+        { titre: "Séance 1 · Rust et premier scan", blocs: [
+          { type: "liste", items: [
+            "Installation de Rust avec rustup et création du projet avec Cargo.",
+            "Bases de l'algorithmique puis de Rust : variables, conditions, boucles, fonctions, gestion des erreurs avec Result.",
+            "Rappels réseau : adresses IP, notation CIDR, ports, poignée de main TCP (SYN, SYN-ACK, ACK).",
+            "Premier scanner : test de connexion TCP avec délai maximal sur les ports 1 à 1024, vérifié face à un petit serveur de test.",
+            "Côté défenseur : journaux du pare-feu UFW, détection d'un scan avec Suricata, blocage avec Fail2ban."
+          ]},
+          { type: "code", lignes: ["cargo new scanner", "cargo run"] }
+        ]},
+        { titre: "Séance 2 · Scanner un réseau", blocs: [
+          { type: "liste", items: [
+            "Scan en parallèle avec Tokio (programmation asynchrone) et mesure du gain face au scan séquentiel.",
+            "Trois états de port : ouvert, fermé ou filtré, avec un délai d'attente de 300 ms.",
+            "Limitation du nombre de connexions simultanées avec un sémaphore.",
+            "Laboratoire Docker : réseau isolé avec des conteneurs nginx, httpd et MySQL, puis cartographie du réseau.",
+            "Analyse du scan dans Wireshark (filtre sur les paquets SYN).",
+            "Simulation inoffensive de la propagation d'un ver, puis plan de défense en 5 points pour un réseau d'entreprise fictif (GSB)."
+          ]}
+        ]},
+        { titre: "Notions de sécurité", blocs: [
+          { type: "liste", items: [
+            "Signature d'un scan de ports et moyens de le détecter.",
+            "Propagation d'un ver, à travers des exemples historiques (WannaCry, Mirai).",
+            "Services mal configurés : bannières qui révèlent les versions, base de données sans authentification.",
+            "Attaque par dictionnaire et parades : Fail2ban, clés SSH, segmentation du réseau, MFA.",
+            "Défense en profondeur."
+          ]}
+        ]},
+        { titre: "Compétences BTS SIO", blocs: [
+          { type: "liste", items: [
+            "Identifier les menaces et leurs vecteurs (C3.3)",
+            "Garantir la disponibilité, l'intégrité et la confidentialité (C3.4)"
+          ]}
+        ]}
+      ]
+    },
+    {
+      id: "tp-wireshark-intrusion",
+      fichier: "TP_Enquete_Intrusion_Wireshark.md",
+      titre: "Le poste qui parlait trop : enquête d'intrusion avec Wireshark",
+      type: "scolaire",
+      cursus: "bts",
+      contexte: "TP · BTS SIO",
+      emplacement: "BTS SIO › 1re année › Cybersécurité",
+      couleur: "#1e88e5",
+      technos: ["Wireshark", "John the Ripper", "Python", "CyberChef"],
+      lien: null,
+      sujet: "https://www.reussirmonbtssio.com/tp/poste-qui-parlait-trop",
+      resume: "Une enquête de cybersécurité : à partir d'une seule capture réseau, retrouver l'attaquant, reconstituer chaque étape de l'attaque et la prouver, puis mesurer les dégâts en cassant les mots de passe volés.",
+      sections: [
+        { titre: "Contexte", blocs: [
+          { type: "p", texte: "Chez GSB, l'entreprise fictive du BTS SIO, le RSSI signale qu'un poste « a trop parlé » pendant la nuit. L'antivirus n'a rien détecté, mais le routeur a enregistré tout le trafic dans un fichier de capture. Ma mission : reconstituer l'attaque et prouver chaque étape." }
+        ]},
+        { titre: "L'enquête, étape par étape", blocs: [
+          { type: "tableau", entetes: ["Étape", "Ce que j'ai retrouvé dans la capture"], lignes: [
+            ["Reconnaissance", "Un scan de ports visant le serveur intranet, et la machine qui l'a lancé"],
+            ["Intrusion", "Une attaque par force brute sur un formulaire de connexion envoyé en HTTP, donc en clair"],
+            ["Élévation", "Des identifiants administrateur transmis en HTTP Basic Auth, simplement encodés en base64"],
+            ["Vol", "Un fichier de comptes récupéré par FTP, un protocole non chiffré"],
+            ["Exfiltration", "Des requêtes DNS puis un envoi de données vers un domaine suspect"]
+          ]},
+          { type: "p", texte: "J'ai rédigé un rapport d'incident sous forme de frise chronologique, avec pour chaque étape une preuve tirée de la capture (filtres d'affichage, suivi de flux TCP, statistiques des conversations)." }
+        ]},
+        { titre: "Casser les mots de passe volés", blocs: [
+          { type: "p", texte: "Les mots de passe volés étaient stockés sous forme de hachés MD5, sans sel. Avec John the Ripper et une attaque par dictionnaire, la plupart ont été retrouvés : la démonstration qu'un hachage rapide et non salé ne protège pas les comptes." },
+          { type: "note", texte: "Les identifiants et mots de passe retrouvés pendant l'enquête ne sont volontairement pas reproduits ici." }
+        ]},
+        { titre: "Ce que j'en retiens", blocs: [
+          { type: "liste", items: [
+            "Le base64 est un encodage, pas un chiffrement.",
+            "HTTP et FTP transmettent tout en clair : HTTPS, SFTP ou FTPS sont indispensables. Un flux TLS, lui, reste illisible dans la capture.",
+            "Les mots de passe doivent être hachés avec un algorithme lent et salé (bcrypt, argon2).",
+            "Limiter les tentatives de connexion, activer la MFA, filtrer le DNS et le trafic sortant."
+          ]}
+        ]},
+        { titre: "Compétences BTS SIO", blocs: [
+          { type: "liste", items: [
+            "Répondre aux incidents et aux demandes d'assistance (C1.2)",
+            "Sécuriser les équipements et les usages des utilisateurs (C3.3)",
+            "Garantir la disponibilité, l'intégrité et la confidentialité (C3.4)",
+            "Organiser la collecte et la conservation des preuves numériques"
+          ]}
+        ]}
+      ]
+    },
+    {
+      id: "tp-vm-ubuntu",
+      fichier: "TP_VM_Ubuntu_VirtualBox.md",
+      titre: "Ma première machine Linux : Ubuntu sous VirtualBox",
+      type: "scolaire",
+      cursus: "bts",
+      contexte: "TP · BTS SIO",
+      emplacement: "BTS SIO › 1re année › Systèmes",
+      couleur: "#2f61b4",
+      technos: ["VirtualBox", "Ubuntu 24.04 LTS", "Bash", "APT"],
+      lien: null,
+      sujet: "https://www.reussirmonbtssio.com/tp/vm-ubuntu-virtualbox",
+      resume: "Créer une machine virtuelle, y installer Ubuntu à la main, prendre en main le terminal Linux et utiliser les instantanés pour revenir en arrière.",
+      sections: [
+        { titre: "Objectif", blocs: [
+          { type: "p", texte: "Découvrir la virtualisation : faire tourner un second système d'exploitation (l'invité, Ubuntu) à l'intérieur du système principal (l'hôte, Windows), grâce à un hyperviseur." }
+        ]},
+        { titre: "Configuration de la machine virtuelle", blocs: [
+          { type: "tableau", entetes: ["Paramètre", "Valeur"], lignes: [
+            ["Hyperviseur", "VirtualBox"],
+            ["Système", "Ubuntu 24.04 LTS (64 bits)"],
+            ["Mémoire", "4 Go"],
+            ["Processeurs", "2"],
+            ["Disque", "VDI de 25 Go, alloué dynamiquement"]
+          ]}
+        ]},
+        { titre: "Étapes", blocs: [
+          { type: "liste", items: [
+            "Installation de VirtualBox, avec vérification de la virtualisation (VT-x / AMD-V) dans le BIOS.",
+            "Installation manuelle d'Ubuntu : langue, clavier AZERTY, disque virtuel, compte utilisateur.",
+            "Découverte de l'arborescence Linux (/, /home, /etc, /usr) et des droits root / sudo.",
+            "Premières commandes dans le terminal et installation de logiciels avec APT.",
+            "Instantané : sauvegarde de l'état de la VM, suppression volontaire d'un dossier, puis restauration.",
+            "Identité réseau : lecture de l'adresse MAC, puis modification temporaire pour comprendre qu'elle peut être usurpée."
+          ]},
+          { type: "code", lignes: [
+            "pwd && ls -l",
+            "mkdir tp-linux && cd tp-linux",
+            "nano salut.txt && cat salut.txt",
+            "sudo apt update && sudo apt install neofetch -y",
+            "ip link show enp0s3"
+          ]}
+        ]},
+        { titre: "Compétences BTS SIO", blocs: [
+          { type: "liste", items: [
+            "Mettre à disposition des utilisateurs un service informatique (C1.5)",
+            "Installer et configurer un système d'exploitation"
+          ]}
+        ]}
+      ]
+    },
+    {
+      id: "tp-demontage-pc",
+      fichier: "TP_Demonter_Remonter_un_PC.md",
+      titre: "Démonter et remonter un PC",
+      type: "scolaire",
+      cursus: "bts",
+      contexte: "TP · BTS SIO",
+      emplacement: "BTS SIO › 1re année › Matériel",
+      couleur: "#64748b",
+      technos: ["Matériel PC", "BIOS / UEFI", "Diagnostic"],
+      lien: null,
+      sujet: "https://www.reussirmonbtssio.com/tp/demonter-remonter-un-pc",
+      resume: "En binôme, démonter entièrement une tour, identifier chaque composant, la remonter et vérifier qu'elle redémarre, en respectant les règles de sécurité électrique.",
+      sections: [
+        { titre: "Contexte", blocs: [
+          { type: "p", texte: "Chez GSB, un poste fait un bruit anormal. Il faut l'ouvrir, vérifier chaque composant, tout remettre en place et confirmer le redémarrage. TP réalisé en binôme, une tour pour deux." }
+        ]},
+        { titre: "La sécurité avant tout", blocs: [
+          { type: "liste", items: [
+            "Mise hors tension complète : câble débranché, interrupteur arrière coupé, appui long sur le bouton pour vider les condensateurs.",
+            "Protection contre l'électricité statique : mise à la masse sur le châssis, bracelet antistatique.",
+            "Ne jamais ouvrir le bloc d'alimentation.",
+            "Photo de l'intérieur avant le démontage, pour remonter à l'identique."
+          ]}
+        ]},
+        { titre: "Composants démontés et identifiés", blocs: [
+          { type: "tableau", entetes: ["Composant", "Ce que j'ai appris"], lignes: [
+            ["Mémoire vive (RAM)", "Lire l'étiquette (capacité, génération DDR, fréquence), différences DDR3 / DDR4 / DDR5, dual channel"],
+            ["Stockage", "Câbles SATA (données et alimentation), différences entre disque dur, SSD SATA et SSD NVMe"],
+            ["Carte graphique", "Slot PCIe et son clip ; brancher l'écran sur la carte dédiée, pas sur la carte mère"],
+            ["Alimentation", "Connecteurs 24 broches, 8 broches CPU, SATA et PCIe ; choix de la puissance, certification 80 PLUS"],
+            ["Façade", "Câblage du panneau avant : bouton marche, reset, voyants"],
+            ["Processeur et ventirad", "Fixation, branchement du ventilateur (CPU_FAN), rôle de la pâte thermique"]
+          ]}
+        ]},
+        { titre: "Remontage et diagnostic", blocs: [
+          { type: "p", texte: "Remontage dans l'ordre inverse, puis test de démarrage : POST, accès au BIOS / UEFI, lecture des codes bips en cas de panne et contrôle des températures." },
+          { type: "p", texte: "Cas étudié : un poste qui ne redémarre plus à cause d'un ventilateur de processeur débranché, diagnostiqué grâce à la température affichée dans le BIOS." },
+          { type: "p", texte: "Chaque intervention se termine par une fiche de suivi : composants démontés, état, redémarrage et remarques." }
+        ]},
+        { titre: "Compétences BTS SIO", blocs: [
+          { type: "liste", items: [
+            "Gérer le patrimoine informatique (C1.1)",
+            "Assurer la traçabilité des interventions"
+          ]}
+        ]}
+      ]
+    },
+    {
+      id: "jardin-lego-3d",
+      fichier: "Jardin_Fleurs_LEGO_3D.md",
+      titre: "Jardin de fleurs LEGO en 3D",
+      type: "perso",
+      contexte: "Projet personnel",
+      emplacement: "GitHub › oscar-bit08 › Projects",
+      couleur: "#eab308",
+      technos: ["JavaScript", "Three.js", "HTML / CSS"],
+      lien: "https://github.com/oscar-bit08/Projects/tree/main/jardin-lego-3d",
+      demo: "https://oscar-bit08.github.io/Projects/jardin-lego-3d/generateur_fleurs_3d.html",
+      resume: "Une page web en un seul fichier qui transforme un inventaire de pièces LEGO en jardin 3D animé et interactif : fleurs constructibles, boutique, promeneurs et visite à la première personne.",
+      sections: [
+        { titre: "Principe", blocs: [
+          { type: "p", texte: "À partir d'un inventaire de pièces LEGO (au format JSON), le programme calcule les fleurs que l'on peut construire — tulipe, marguerite, pâquerette, rose — en tenant compte de la pièce limitante et du stock partagé entre les modèles. Les fleurs sont ensuite plantées dans un jardin en 3D." }
+        ]},
+        { titre: "Fonctionnalités", blocs: [
+          { type: "liste", items: [
+            "Jardin 3D : massifs ronds, enclos, chemin, fontaine centrale, lampadaires et mode nuit.",
+            "Boutique de fleurs avec un vendeur, un tableau des prix et des clients qui se promènent, admirent les fleurs et achètent.",
+            "Mode première personne : se déplacer, sauter, cueillir des fleurs et les offrir aux passants.",
+            "Fontaine à vœux : jeter une pièce, avec une chance sur 100 de déclencher un méga jet d'eau.",
+            "Croissance automatique des fleurs et jardiniers qui replantent (30 fleurs au maximum par massif).",
+            "Ajout de stock interactif et débit de clients réglable."
+          ]}
+        ]},
+        { titre: "Technique", blocs: [
+          { type: "liste", items: [
+            "HTML et JavaScript dans un seul fichier, sans installation : il suffit de l'ouvrir dans un navigateur.",
+            "Three.js (r128), chargé depuis un CDN, pour le rendu 3D.",
+            "Géométries LEGO générées par le code : pétales, tiges, feuilles et tenons.",
+            "Interface qui s'adapte au thème clair ou sombre du système."
+          ]}
+        ]},
+        { titre: "Compétences mobilisées", blocs: [
+          { type: "liste", items: [
+            "Algorithmique : calcul des fleurs constructibles selon le stock de pièces",
+            "Rendu 3D et animation dans le navigateur",
+            "Interface interactive : déplacement à la première personne, boutique, réglages"
+          ]}
         ]}
       ]
     },

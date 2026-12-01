@@ -536,15 +536,37 @@ button.proj-link:hover { background: rgba(255, 255, 255, .09); border-color: rgb
 }
 
 /* Grille des fichiers : miniatures compactes pour en voir un maximum */
-.editor__grid {
+/* Zone qui défile : les sections (Scolaire · BTS SIO, Lycée, Personnel) */
+.editor__groups {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  padding: 2px 2px 22px;
+}
+.editor__group + .editor__group { margin-top: 22px; }
+.editor__group-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: .02em;
+}
+.editor__group-title small { font-size: 12px; font-weight: 400; color: var(--text-muted); }
+.editor__group-title b {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-faint);
+}
+.editor__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
   align-content: start;
   gap: 14px 12px;
-  padding: 2px 2px 22px;
 }
 .editor__empty { color: var(--text-muted); font-size: 14px; }
 
