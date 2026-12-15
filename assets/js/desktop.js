@@ -403,7 +403,7 @@
       fermerMenu();
       if (action === "apropos") OS.oobe.relancer();
       if (action === "ranger") placerAleatoirement();
-      if (action === "veille") OS.apps.veille.action();
+      if (action === "veille") OS.wm.open("veille");
     });
     document.addEventListener("click", (e) => {
       if (!menu.hidden && !e.target.closest("#system-menu")) fermerMenu();

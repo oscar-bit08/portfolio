@@ -269,6 +269,25 @@
       <circle cx="29" cy="26" r="7" fill="url(#${u}-s)"/>
       <path d="M16.5 45.5c1.4-6.8 6.6-10.5 12.5-10.5s11.1 3.7 12.5 10.5z" fill="url(#${u}-s)"/>`,
 
+    /* Mise à jour : deux flèches circulaires en matière claire autour
+       d'une goutte d'eau bleue et lumineuse (l'eau qui remplit le tube) */
+    missions: (u) => `${cadre(u, "#38bdf8")}
+      <defs>
+        <linearGradient id="${u}-a" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#bae6fd"/><stop offset="1" stop-color="#0a84ff"/>
+        </linearGradient>
+      </defs>
+      <g fill="none" stroke="#000" stroke-width="4.4" stroke-linecap="round" opacity=".45" transform="translate(0 1.6)" filter="url(#${u}-o)">
+        <path d="M15 32A17 17 0 0 1 44 20"/><path d="M49 32A17 17 0 0 1 20 44"/>
+      </g>
+      <g fill="url(#${u}-m)">
+        <path d="M15 32A17 17 0 0 1 44 20" fill="none" stroke="url(#${u}-m)" stroke-width="4.4" stroke-linecap="round"/>
+        <path d="m47.6 23.6-1-9.4-8.3 5.6z"/>
+        <path d="M49 32A17 17 0 0 1 20 44" fill="none" stroke="url(#${u}-m)" stroke-width="4.4" stroke-linecap="round"/>
+        <path d="m16.4 40.4 1 9.4 8.3-5.6z"/>
+      </g>
+      ${lumineux(u, `<path d="M32 22.5c3.8 4.9 6.4 8.6 6.4 11.8a6.4 6.4 0 0 1-12.8 0c0-3.2 2.6-6.9 6.4-11.8z" fill="url(#${u}-a)"/>`)}`,
+
     /* À propos : le logo « ob » en matière claire, l'anneau du « o »
        violet et lumineux (même principe que le logo de démarrage) */
     apropos: (u) => `${cadre(u, "#a78bfa")}

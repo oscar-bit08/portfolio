@@ -138,10 +138,9 @@ window.PORTFOLIO = {
           titre: "TDI-Group",
           sousTitre: "Alternance BTS SIO",
           periode: "Depuis 2026",
-          // À COMPLÉTER : ajouter ici tes missions concrètes chez TDI-Group
           details: [
-            "Éditeur-intégrateur spécialisé dans la gestion d'expéditions, qui relie les entreprises à plus de 250 transporteurs.",
-            "J'y prépare mon BTS SIO en alternance."
+            "Éditeur-intégrateur spécialisé dans la gestion d'expéditions, qui relie les entreprises à plus de 300 transporteurs.",
+            "Customer Care N1 : je traite les tickets clients (logs, SQL, API SOAP). Détail dans l'appli « Mise à jour »."
           ]
         },
         {
@@ -1090,6 +1089,127 @@ window.PORTFOLIO = {
   ],
 
   /* -------------------------------------------------------------------
+     5 bis. MISSIONS EN ALTERNANCE (application « Mise à jour »)
+     -------------------------------------------------------------------
+     Affichées comme une mise à jour Windows, sur écran noir : chaque
+     étape est un « paquet » qui s'installe quand l'eau de la barre
+     latérale l'atteint.
+       paquet  → petit nom technique affiché en police mono
+       titre   → titre de l'étape
+       texte   → paragraphe (le HTML simple <strong> est permis)
+       points  → liste { titre, texte } (facultatif)
+       outils  → étiquettes (facultatif)
+       aVenir  → true : étape « planifiée » (pas encore installée)
+       visuel  → ce qui accompagne le texte :
+         { type: "image", src, alt, logo }  photo (logo: true = fond blanc)
+         { type: "tickets", items }         pile de tickets d'exemple
+         { type: "logs", lignes }           extrait de logs d'exemple
+         { type: "equipes", items }         schéma d'escalade
+         { type: "prisme" }                 schéma de PRISM
+     ------------------------------------------------------------------- */
+  missions: {
+    version: "2026.1",
+    titre: "Alternance chez TDI-Group",
+    poste: "Customer Care N1",
+    periode: "Depuis 2026",
+    demarrage: "Démarrage de la mise à jour",
+    chargement: "Chargement de l'expérience en alternance",
+    etapes: [
+      {
+        paquet: "tdi.entreprise",
+        titre: "TDI-Group, un TMS chargeur",
+        texte: "TDI-Group est un <strong>TMS</strong> (Transport Management System) : l'entreprise fait l'intermédiaire entre ses <strong>clients</strong>, qui expédient des colis, et les <strong>transporteurs</strong>, avec plus de 300 transporteurs nationaux et internationaux intégrés.",
+        visuel: { type: "image", src: "assets/img/missions/tdi.jpg", alt: "Logo de TDI", logo: true }
+      },
+      {
+        paquet: "tdi.solutions",
+        titre: "Une suite de logiciels",
+        texte: "TDI-Group propose à ses clients une suite de logiciels pour gérer leurs expéditions de bout en bout :",
+        points: [
+          { titre: "Expedito Premium", texte: "le TMS : préparer et regrouper les expéditions." },
+          { titre: "Exlabel", texte: "éditer les étiquettes certifiées et transmettre les données aux transporteurs (EDI)." },
+          { titre: "ExTracking", texte: "« tracker » les colis chez chaque transporteur." },
+          { titre: "ExPerform", texte: "suivre les performances et les délais de livraison." }
+        ],
+        visuel: { type: "image", src: "assets/img/missions/expedito.jpg", alt: "Logo d'Expedito Premium", logo: true }
+      },
+      {
+        paquet: "support.tickets",
+        titre: "Ma mission : répondre aux tickets",
+        texte: "Je suis <strong>Customer Care N1</strong> : je traite les tickets des clients qui rencontrent un problème avec nos solutions ou nos services. Pour comprendre chaque cas, je dispose de plusieurs outils de diagnostic.",
+        visuel: {
+          type: "tickets",
+          items: [
+            { sujet: "Étiquette non générée", statut: "Nouveau" },
+            { sujet: "Colis sans suivi depuis 3 jours", statut: "En cours" },
+            { sujet: "Nouveaux identifiants API à tester", statut: "Résolu" }
+          ]
+        }
+      },
+      {
+        paquet: "diag.logs",
+        titre: "Lire les logs des solutions",
+        texte: "Je consulte les logs d'<strong>Exlabel</strong> et d'<strong>Expedito</strong> pour repérer les erreurs lors de la <strong>création d'étiquettes</strong> ou de la <strong>consignation</strong> des colis.",
+        outils: ["Exlabel", "Expedito"],
+        visuel: {
+          type: "logs",
+          lignes: [
+            ["10:42:07", "INFO", "Exlabel", "Création d'étiquette demandée"],
+            ["10:42:08", "ERREUR", "Exlabel", "Code postal refusé par le transporteur"],
+            ["10:51:30", "INFO", "Expedito", "Consignation du colis"],
+            ["10:51:31", "OK", "Expedito", "Colis consigné"]
+          ]
+        }
+      },
+      {
+        paquet: "diag.sql",
+        titre: "Interroger la base de données",
+        texte: "J'écris des <strong>requêtes SQL</strong> pour récolter les informations utiles au diagnostic :",
+        points: [
+          { titre: "Tracking", texte: "les événements de suivi d'un colis." },
+          { titre: "Destinations", texte: "les zones desservies par un transporteur." },
+          { titre: "Destinataires", texte: "les clients de nos clients." }
+        ],
+        outils: ["SQL Server", "SQL"],
+        visuel: { type: "image", src: "assets/img/missions/sql-server.jpg", alt: "Logo de Microsoft SQL Server" }
+      },
+      {
+        paquet: "diag.api-soap",
+        titre: "Tester l'API SOAP",
+        texte: "Certains clients doivent renouveler régulièrement leurs <strong>identifiants API</strong>. Pour vérifier que les nouveaux fonctionnent, j'effectue moi-même des appels de <strong>création d'étiquettes</strong>. Plus rarement, je peux aussi envoyer un appel de suppression de colis.",
+        outils: ["SOAP", "XML"],
+        visuel: { type: "image", src: "assets/img/missions/soap.jpg", alt: "Illustration d'un échange par API SOAP entre deux applications" }
+      },
+      {
+        paquet: "support.escalade",
+        titre: "Escalader quand il le faut",
+        texte: "En N1, mes missions restent généralistes. Dès qu'un ticket demande une analyse plus poussée, je le transmets à l'équipe concernée, avec les éléments déjà vérifiés.",
+        visuel: {
+          type: "equipes",
+          items: [
+            { nom: "Dev team", detail: "Développement" },
+            { nom: "Système & réseau", detail: "Infrastructure" },
+            { nom: "CSM", detail: "Customer Success Management" },
+            { nom: "MEO", detail: "Mise en œuvre" },
+            { nom: "Tracking", detail: "Suivi des colis" }
+          ]
+        }
+      },
+      {
+        paquet: "prism (préversion)",
+        titre: "Prochaine version : PRISM",
+        aVenir: true,
+        texte: "Bientôt, je vais faire plus que du support : je m'oriente vers le <strong>développement d'outils pour l'équipe support</strong>, et sans doute vers <strong>PRISM</strong>, un outil interne.",
+        points: [
+          { titre: "Simplifier", texte: "tout le monde n'est pas expert en SQL, et l'organisation des bases de données est difficile à lire." },
+          { titre: "Sécuriser", texte: "PRISM sert d'intermédiaire : le support n'effectue que les actions dont il a besoin, sans accès direct à la base." }
+        ],
+        visuel: { type: "prisme" }
+      }
+    ]
+  },
+
+  /* -------------------------------------------------------------------
      6. CONTACTS (application « Contact »)
      -------------------------------------------------------------------
      url    → lien ouvert au clic (nouvel onglet)
@@ -1147,7 +1267,9 @@ window.PORTFOLIO = {
                 chart, table
      ------------------------------------------------------------------- */
   veille: {
-    fichier: "logiciel_jetable.md",
+    fichier: "payer_ou_generer.md",
+    // Titre court, repris dans le lien de l'appli Compétences
+    titreCourt: "Payer, télécharger… ou générer ?",
     vitesse: 170,
     // Message affiché sur écran noir entre l'extinction et le terminal.
     // type : "titre" (gris foncé), "info" (gris), "erreur" (rouge, affichée
@@ -1173,61 +1295,68 @@ window.PORTFOLIO = {
       "[ OK ] Chargement du module analyse_technologique",
       "[ .. ] Lecture de la présentation…"
     ],
-    commande: "cat ~/veille-informatique/logiciel_jetable.md",
+    commande: "cat ~/veille-informatique/payer_ou_generer.md",
     logsRedemarrage: [
       "[ OK ] Fermeture du dossier de veille",
       "[ OK ] Arrêt du terminal TTY1",
       "[ .. ] Redémarrage de l'interface graphique…"
     ],
     sections: [
-      { code: "01", titre: "Banalisation du code",  texte: "Le code devient une commodité.",                 etiquette: "CODE::COMMODITE", binaire: "0101", icone: "code" },
-      { code: "02", titre: "Cloner ou payer ?",     texte: "Outil fonctionnel vs plateforme industrielle.",  etiquette: "CLONE::HAPPYPATH", binaire: "1010", icone: "copy" },
-      { code: "03", titre: "Le nouvel équilibre",   texte: "La fin du logiciel « taille unique ».",          etiquette: "ECOSYS::VALEUR",   binaire: "0011", icone: "chart" }
+      { code: "01", titre: "Copier presque tout",       texte: "REA et la rétro-ingénierie par l'IA.",      etiquette: "REA::CLONE",        binaire: "0101", icone: "copy" },
+      { code: "02", titre: "Claude sort du navigateur", texte: "Applis de bureau et widgets sur mesure.",   etiquette: "APP::SUR_MESURE",   binaire: "1010", icone: "sparkles" },
+      { code: "03", titre: "Payer ou générer ?",        texte: "Ce qui justifie encore de payer.",          etiquette: "VALEUR::CONFIANCE", binaire: "0011", icone: "chart" }
     ],
     blocs: [
-      { type: "kicker", texte: "Analyse technologique • Édition spéciale" },
-      { type: "h1", texte: "L'Ère du Logiciel Jetable : Quand l'IA Rend les Monopoles Obsolètes" },
-      { type: "sub", texte: "Comment Claude et les LLMs redéfinissent la valeur du SaaS" },
-      { type: "p", texte: "Faites défiler votre fil Twitter (X) n'importe quel jour de la semaine, et vous assisterez à un spectacle impensable il y a encore un an. Un développeur indépendant publie une vidéo d'une minute : « Je viens de recréer 80% des fonctionnalités d'Adobe Illustrator avec Claude 3.5 Sonnet. Ça m'a pris 45 minutes et 3 prompts. » Un autre partage un clone fonctionnel de Microsoft Excel, écrit intégralement en React via une interface de discussion, exécutable directement dans le navigateur." },
-      { type: "p", texte: "Ce ne sont plus des maquettes ou des concepts abstraits. Grâce à des outils comme les \"Artifacts\" de Claude, v0 de Vercel, ou l'éditeur Cursor, le code est généré, exécuté et corrigé en temps réel. Des applications qui nécessitaient autrefois des équipes d'ingénieurs, des millions de dollars de R&D et des années de développement sont désormais \"générées\" à la volée par de simples requêtes en langage naturel." },
+      { type: "kicker", texte: "Veille technologique • Décembre 2026" },
+      { type: "h1", texte: "Payer, télécharger… ou générer ? Le logiciel à l'heure de l'IA" },
+      { type: "sub", texte: "Faut-il encore payer, ou même télécharger, une application quand Claude crée une solution sur mesure en moins d'une heure ?" },
+      { type: "p", texte: "Il y a un an, recréer une application avec une IA restait une démonstration impressionnante. Fin 2026, c'est devenu presque banal : on décrit son besoin à Claude, et l'outil apparaît, prêt à l'emploi. Deux nouveautés récentes m'ont fait me poser une question simple : à quoi bon payer un abonnement, ou chercher une appli gratuite sur un store, si je peux obtenir exactement ce dont j'ai besoin en moins d'une heure ?" },
 
-      { type: "h2", section: 0, texte: "La Banalisation du Code Logiciel" },
-      { type: "p", texte: "Pour comprendre ce bouleversement, il faut saisir ce qu'est véritablement un logiciel. Pendant des décennies, le code était une ressource rare et coûteuse. Les suites Adobe (Creative Cloud) ou Microsoft (Office 365) justifiaient leurs abonnements mensuels récurrents (SaaS) par la complexité de leur ingénierie. Vous payiez pour l'accès à une prouesse technique." },
-      { type: "quote", texte: "« Si la valeur d'une application réside dans ses lignes de code, et que l'IA rend la génération de ce code gratuite et instantanée, le modèle de l'abonnement mensuel devient une taxe sur l'ignorance. »", auteur: "— Tendance de fond chez les \"Indie Hackers\"" },
-      { type: "p", texte: "Aujourd'hui, l'IA a transformé le code en une commodité, au même titre que l'électricité ou la bande passante. Si vous avez besoin d'un outil spécifique pour détourer des images, fusionner des tableaux de données, ou créer un graphique vectoriel, vous n'avez plus nécessairement besoin de souscrire à un abonnement de 60 € par mois. Vous pouvez demander à Claude de vous créer \"une mini-application web qui fait X\", et l'utiliser instantanément." },
+      { type: "h2", section: 0, texte: "REA : copier (presque) tout" },
+      { type: "p", texte: "REA, pour « Reverse Engineer Anything », est un outil libre et gratuit (licence MIT) qui s'ajoute à un agent de code comme Claude Code, Codex ou Cursor. Il permet à l'agent d'observer une application, un jeu ou un site dont il n'a pas le code source, de comprendre comment il fonctionne, puis d'en reconstruire les fonctionnalités." },
+      { type: "p", texte: "Le projet est devenu viral avec une promesse : cloner n'importe quelle app. La réalité est plus nuancée. REA aide surtout à comprendre et à reproduire des fonctions précises ; rien ne montre qu'il remplace une application complète, et les testeurs préviennent qu'il ne faut pas attendre un clone parfait en quelques minutes. Copier le code ou les images d'un autre, ou revendre un clone, pose en plus de vrais problèmes de propriété intellectuelle." },
+      { type: "quote", texte: "« Le code d'une fonctionnalité n'est plus un secret bien gardé : ce qui reste difficile à copier, c'est tout ce qui l'entoure. »", auteur: "— Ce que je retiens de REA" },
 
-      { type: "h2", section: 1, texte: "Pourquoi payer quand on peut cloner ?" },
-      { type: "p", texte: "Cette réalité soulève votre question légitime : pourquoi continuer à payer ces suites logicielles ? La réponse réside dans la différence entre un \"outil fonctionnel\" et une \"plateforme industrielle\"." },
-      { type: "p", texte: "Lorsque vous recréez un éditeur photo avec Claude, vous obtenez le \"chemin heureux\" (happy path). L'application fonctionne parfaitement pour votre besoin immédiat. Ce que vous ne codez pas en 10 minutes, ce sont les dizaines d'années de cas particuliers, la gestion de l'accélération matérielle (GPU), la synchronisation cloud sécurisée, le travail collaboratif en temps réel, et la garantie que le logiciel ne plantera pas sur un fichier de 5 Go." },
+      { type: "h2", section: 1, texte: "Claude sort du navigateur" },
+      { type: "p", texte: "Côté Claude, les « artifacts », ces petites applications générées dans la conversation, ont franchi une étape. Depuis le 24 novembre 2026, le bouton « Installer comme application » (en bêta, sur toutes les offres, même gratuite) transforme un artifact en application de bureau sur Mac et Windows : une fenêtre et une icône à part, l'accès aux connecteurs de l'utilisateur, et même des notifications ou une icône dans la barre de menus." },
+      { type: "p", texte: "Claude peut aussi créer des widgets personnalisés pour l'écran d'accueil du téléphone, sur iPhone comme sur Android. Concrètement, je peux demander un minuteur de révision, un suivi de dépenses ou le suivi de mes colis, et l'avoir sur mon ordinateur ou mon téléphone, fait pour moi, sans passer par un store." },
       {
         type: "chart",
         lignes: [
-          { label: "Logiciel traditionnel", etapes: [
-            { texte: "Idéation", poids: 16 },
-            { texte: "Développement (mois / années)", poids: 64 },
-            { texte: "Lancement", poids: 20 }
+          { label: "Appli payante", etapes: [
+            { texte: "Chercher", poids: 12 },
+            { texte: "Essayer", poids: 14 },
+            { texte: "Payer chaque mois", poids: 26 }
           ]},
-          { label: "Clone IA (Claude)", etapes: [
-            { texte: "Prompt", poids: 9 },
-            { texte: "Lancement (minutes)", poids: 17 }
+          { label: "Appli gratuite", etapes: [
+            { texte: "Chercher", poids: 12 },
+            { texte: "Télécharger", poids: 8 },
+            { texte: "Publicités et données", poids: 22 }
+          ]},
+          { label: "Solution Claude", etapes: [
+            { texte: "Décrire le besoin", poids: 8 },
+            { texte: "Ajuster (moins d'une heure)", poids: 14 }
           ]}
         ],
-        legende: "Comparatif du temps de mise sur le marché : éditeur classique vs. micro-application générée par IA"
+        legende: "Ce que coûte un petit outil, en effort et en contreparties (ordre de grandeur, à titre indicatif)"
       },
 
-      { type: "h2", section: 2, texte: "Le Nouvel Équilibre" },
+      { type: "h2", section: 2, texte: "Alors, payer ou générer ?" },
+      { type: "p", texte: "Pour un besoin simple et personnel, ma réponse est de plus en plus claire : payer un logiciel, ou télécharger une appli gratuite qui se finance avec la publicité et mes données, devient difficile à justifier. Une solution générée fait exactement ce que je veux, rien de plus, et je peux la modifier quand je veux." },
       {
         type: "table",
-        entetes: ["Critère", "Suites monopolistiques (Adobe / MS)", "Micro-outils générés par l'IA"],
+        entetes: ["Critère", "Appli payante ou gratuite", "Solution générée par Claude"],
         lignes: [
-          ["Coût", "Abonnement récurrent (~600 €/an)", "Coût de l'API IA (~0 € à 20 €/mois)"],
-          ["Adaptabilité", "Rigide (features imposées)", "Sur-mesure exact au besoin"],
-          ["Écosystème & Fiabilité", "Excellente (Cloud, plugins, pro)", "Isolée, parfois instable aux cas limites"]
+          ["Coût", "Abonnement, ou gratuit financé par la pub et les données", "Compris dans l'abonnement Claude"],
+          ["Adaptation", "Fonctions imposées, souvent trop nombreuses", "Sur mesure, modifiable à tout moment"],
+          ["Fiabilité", "Testée, mise à jour, avec un support", "Cas limites imprévus, à maintenir soi-même"],
+          ["Dépendance", "À l'éditeur de l'application", "À Claude : connexion et compte nécessaires"]
         ]
       },
-      { type: "p", texte: "La question n'est donc pas de savoir si Claude va mettre Adobe en faillite demain. La vraie révolution est la fin du logiciel \"taille unique\". Si vous êtes un professionnel dont le métier repose sur la stabilité et la collaboration, l'abonnement reste justifié. Mais si vous payiez historiquement ces suites juste pour accéder à 10% de leurs fonctionnalités, ce modèle est mort." },
-      { type: "p", texte: "Vous ne paierez plus pour l'outil lui-même, mais pour l'écosystème, l'hébergement et la garantie technique. Pour tout le reste, le logiciel jetable codé par l'IA sera la nouvelle norme." }
+      { type: "p", texte: "Mais le logiciel payant ne disparaît pas. On paie de moins en moins pour des lignes de code, et de plus en plus pour ce qu'une heure de génération ne fournit pas : la fiabilité sur des milliers de cas, la sécurité des données, le travail à plusieurs, le support. Et la dépendance ne fait que se déplacer : une application installée depuis Claude ne fonctionne qu'en ligne, connectée à son compte." },
+      { type: "p", texte: "Ma conclusion : télécharger une appli gratuite pour un petit besoin sera de moins en moins pertinent, et payer se justifiera surtout pour les outils critiques, collaboratifs ou professionnels. C'est ce que je vois en alternance chez TDI-Group : nos clients ne paient pas seulement un logiciel, mais des intégrations avec plus de 300 transporteurs, des étiquettes certifiées et une équipe support qui répond quand quelque chose bloque." },
+      { type: "p", texte: "Sources : rea.tools · MacRumors et TechRepublic (novembre 2026) · centre d'aide de Claude." }
     ],
-    signature: "Analyse IA & Économie Logicielle — veille d'Oscar Bonant"
+    signature: "Analyse IA & économie logicielle — veille d'Oscar Bonant"
   }
 };

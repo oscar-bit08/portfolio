@@ -97,6 +97,7 @@
     OS.apps[app.id] = app;
   };
   // Ordre d'affichage des applications sur le bureau et dans le dock
+  // (« Mise à jour » n'y est pas : elle arrive en notification, voir apps/missions.js)
   OS.DESKTOP_APPS = ["competences", "realisations", "veille", "contact"];
 
   /* -------------------------------------------------------------------

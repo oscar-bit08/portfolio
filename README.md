@@ -18,6 +18,7 @@ Le site est écrit en **HTML, CSS et JavaScript sans framework**, sans étape de
 | Bureau | Fond d'écran en feuilles superposées qui se mettent en place avec un effet de profondeur, icônes placées **aléatoirement**, dock **escamotable**, barre du haut | `wallpaper.js`, `desktop.js`, `desktop.css` |
 | **Compétences** | Un **graphe** : chaque compétence est un point de sa couleur (taille = niveau), relié par de fines lignes à son domaine ; un clic ouvre le détail | `apps/competences.js`, `apps.css` (A) |
 | **Réalisations** | Éditeur de texte maison : bibliothèque de fichiers, puis lecture sur une page avec une barre d'outils fine | `apps/realisations.js`, `apps.css` (B) |
+| **Mise à jour** | Pas d'icône : une **notification « Mise à jour disponible »** apparaît en bas à droite une fois que le visiteur a ouvert deux modules différents (« Plus tard » la range, elle revient au module suivant). Elle présente mes missions en alternance chez TDI-Group comme une mise à jour Windows en plein écran noir : cercle de points et « Démarrage de la mise à jour », puis « Chargement de l'expérience en alternance » avec une sphère entourée d'anneaux qui basculent en 3D (elle grandit et s'efface pour laisser place au contenu), puis les missions défilent (texte + image). Un tube à gauche se remplit d'eau au fil du défilement, et chaque mission (« paquet ») passe de *En attente* à *Installé* quand l'eau l'atteint ; PRISM reste *Planifiée*. « Redémarrer » ramène au bureau | `apps/missions.js`, `missions.css`, `img/missions/` |
 | **Contact** | Carnet d'adresses : Gmail, LinkedIn, GitHub… (clic = redirection) | `apps/contact.js`, `apps.css` (C) |
 | **Veille** | Icône d'alimentation → l'écran s'éteint progressivement → message « échec de la mise en veille, déviation vers le dossier veille informatique » → le terminal apparaît (léger glitch) et écrit la veille → `Redémarrer ? [y/n]` | `veille.js`, `veille.css` |
 
@@ -40,7 +41,9 @@ TP portfolio/
     │   ├── desktop.css        Fond d'écran en couches, icônes, dock escamotable, barre du haut
     │   ├── windows.css        Fenêtres (barre de titre, boutons, redimensionnement)
     │   ├── apps.css           Compétences (graphe), Réalisations (éditeur), Contact
+    │   ├── missions.css       Écran noir de la mise à jour (missions en alternance)
     │   └── veille.css         Extinction, glitch, message d'erreur, terminal
+    ├── img/missions/          Images de l'écran Mise à jour (logos TDI, Expedito…)
     └── js/
         ├── data.js            ★ TOUT LE CONTENU (textes, projets, liens)
         ├── core.js            Outils communs + objet global OS
@@ -51,6 +54,7 @@ TP portfolio/
         ├── apps/
         │   ├── competences.js
         │   ├── realisations.js
+        │   ├── missions.js
         │   └── contact.js
         ├── veille.js          Mise en veille + terminal
         ├── desktop.js         Bureau, icônes aléatoires, dock
@@ -72,7 +76,8 @@ Chaque fichier commence par un bloc de commentaires qui explique son rôle, et c
 - **Ajuster un niveau** : champ `niveau` de 1 (Notions) à 4 (Avancé) — c'est aussi la taille du point.
 - **Renommer un domaine** : `competences.categories` (`nom` pour la légende, `court` pour l'étiquette posée sur le graphe).
 - **Changer un lien de contact** : tableau `contacts`.
-- **Modifier la veille** : objet `veille` (texte découpé en blocs, vitesse d'écriture en caractères par seconde). Le message affiché avant le terminal est dans `erreur`, et `lectureErreur` règle le temps laissé pour le lire.
+- **Modifier les missions en alternance** : objet `missions` (une étape = un « paquet » : `paquet`, `titre`, `texte`, puis au choix `points`, `outils` et un `visuel` : image, tickets, logs, équipes ou schéma PRISM ; `aVenir: true` pour une étape planifiée). Les images vont dans `assets/img/missions/`.
+- **Modifier la veille** : objet `veille` (titre court `titreCourt` repris dans l'appli Compétences, texte découpé en blocs, vitesse d'écriture en caractères par seconde). Le message affiché avant le terminal est dans `erreur`, et `lectureErreur` règle le temps laissé pour le lire.
 
 Les couleurs et dimensions du thème sont regroupées en haut de `assets/css/base.css` (section *Variables*).
 
@@ -119,6 +124,7 @@ Le fichier `.gitignore` empêche de publier les fichiers de travail (PDF de veil
 - **Dock escamotable** : une seule écoute `pointermove` détecte l'approche du bas de l'écran ; la position du dock déplié est lue dans sa matrice de transformation (`DOMMatrix`), ce qui permet d'y faire « filer » une fenêtre réduite même quand il est caché (`desktop.js`).
 - **Graphe des compétences** : les points sont répartis sur une ellipse (un espace sépare les domaines), les étiquettes se placent vers l'extérieur ; les lignes sont en SVG, les points sont des boutons HTML (accessibles au clavier). Un `ResizeObserver` recalcule la disposition quand la fenêtre change de taille, et les points se glissent puis reviennent à leur place grâce à une petite simulation de ressort amorti (`apps/competences.js`).
 - **Veille** : extinction par un voile noir dont l'opacité suit une courbe quadratique (lente puis de plus en plus rapide, 0,9 s) ; ouverture et fermeture du terminal par un glitch discret (`clip-path` en bandes, petits décalages, dédoublement rouge / cyan) en `steps()` (`veille.css`).
+- **Mise à jour à l'eau** : le niveau suit l'avancement du défilement sans y sauter directement (il rejoint la cible de 12 % de l'écart à chaque image) ; la vitesse de montée agite la surface (deux vagues SVG qui glissent en boucle, étirées en hauteur), puis elle se calme et la boucle s'arrête. Les seuils des étapes sont calculés avec `offsetTop`, insensible aux animations d'apparition ; les étapes apparaissent grâce à un `IntersectionObserver`. Le cercle de points façon Windows est en CSS pur : 5 points qui tournent avec un décalage (`missions.css`).
 - **Icônes** : une direction artistique commune dessinée en SVG — tuile sombre, objet en « matière claire » et détail lumineux de la couleur de l'application (`icons.js`).
 - **Placement aléatoire des icônes** : tirage au hasard avec détection de chevauchement, positions mémorisées en fractions de l'écran pour résister au redimensionnement (`desktop.js`).
 - **Glisser-déposer** : *Pointer Events* + `setPointerCapture`, compatible souris et tactile.

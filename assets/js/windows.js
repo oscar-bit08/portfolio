@@ -47,6 +47,9 @@
   function open(id, parametres = {}, rectOrigine = null) {
     const app = OS.apps[id];
     if (!app) return null;
+    // Prévient les autres modules qu'une application est lancée
+    // (missions.js compte les modules visités)
+    OS.emit("app:lance", id);
 
     // Application « action » (ex. la Veille) : pas de fenêtre à créer
     if (typeof app.action === "function") {

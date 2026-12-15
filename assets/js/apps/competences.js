@@ -343,7 +343,7 @@
         const carteVeille = c.veille ? `
           <button class="proj-link" type="button" data-veille>
             <span class="proj-link__icon proj-link__icon--app">${OS.appIcon("veille")}</span>
-            <span class="proj-link__text"><strong>Ma veille technologique : « L'ère du logiciel jetable »</strong><span>Mettre le PC en veille pour la lire dans le terminal</span></span>
+            <span class="proj-link__text"><strong>Ma veille technologique : « ${OS.esc(DATA.veille.titreCourt)} »</strong><span>Mettre le PC en veille pour la lire dans le terminal</span></span>
             <span class="proj-link__go">Lire ${OS.icon("chevronRight", { taille: 14 })}</span>
           </button>` : "";
 
@@ -534,7 +534,7 @@
         if (cible.classList.contains("gpanel__close")) fermerDetail();
         else if (cible.dataset.projet) OS.wm.open("realisations", { projet: cible.dataset.projet }, cible.getBoundingClientRect());
         else if (cible.dataset.skill) ouvrirDetail(cible.dataset.skill);
-        else if ("veille" in cible.dataset) OS.apps.veille.action();
+        else if ("veille" in cible.dataset) OS.wm.open("veille");
       });
 
       racine.addEventListener("keydown", (e) => {
