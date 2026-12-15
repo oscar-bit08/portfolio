@@ -16,8 +16,9 @@
    Interactions :
      - survol d'une compétence → son chemin s'allume et des pointillés
        la relient aux compétences utilisées dans les mêmes projets ;
-     - clic → un panneau s'ouvre à droite avec le détail (ce que je
-       maîtrise, projets, outils…) ; le graphe se recentre à côté ;
+     - clic → un panneau s'ouvre à droite, PAR-DESSUS l'arbre, avec le
+       détail (ce que je maîtrise, projets, outils…) ; l'arbre garde sa
+       taille et glisse un peu à gauche si la compétence serait cachée ;
      - les points se glissent à la souris et reviennent à leur place
        avec un effet ressort ;
      - clic sur un domaine (ou dans la légende) → met ses compétences
@@ -261,6 +262,26 @@
         });
 
         dessiner();
+        recadrer();
+      }
+
+      /**
+       * Le panneau de détail passe PAR-DESSUS l'arbre, qui garde sa taille.
+       * Si la compétence ouverte (avec son nom) tomberait sous le panneau,
+       * l'arbre glisse vers la gauche juste assez pour qu'elle reste visible.
+       */
+      let decalage = 0;
+      function recadrer() {
+        decalage = 0;
+        const n = selection && noeuds.get(selection);
+        const couvre = panneau.offsetWidth;
+        const visible = scene.clientWidth - couvre;
+        // Fenêtre étroite : le panneau couvre tout, inutile de décaler
+        if (n && visible > 160) {
+          const droite = n.x + n.dx + 80;      // le point et la moitié de son nom
+          if (droite > visible - 16) decalage = visible - 16 - droite;
+        }
+        racine.style.setProperty("--decalage", `${decalage.toFixed(1)}px`);
       }
 
       /** Place un nœud sur un anneau (angle en radians, 0 = à droite). */
@@ -392,6 +413,7 @@
         if (!extras.length) return;
         const l = scene.clientWidth, h = scene.clientHeight;
         const rr = RAYON * (compact ? 0.72 : 1);
+        const visibleX = selection ? l - panneau.offsetWidth : l;
         if (rapide) {
           extras.forEach(({ de, vers, el }) => {
             const a = noeuds.get(de), b = noeuds.get(vers);
@@ -450,7 +472,9 @@
             for (let i = 1; i < points.length; i++) {
               const P = points[i], Q = points[i - 1];
               obs.forEach((o, k) => { if (dedans(o, P[0], P[1])) touches.add(k); });
-              if (P[0] < 4 || P[1] < 4 || P[0] > l - 4 || P[1] > h - 4) fixe += 100;
+              // Hors de la partie visible (bords, ou sous le panneau ouvert)
+              const xs = P[0] + decalage;
+              if (xs < 4 || P[1] < 4 || xs > visibleX - 4 || P[1] > h - 4) fixe += 100;
               fixe += grises.filter(([u, v]) => seCroisent(Q, P, u, v)).length * 7;
               fixe += chemin.filter(([u, v]) => seCroisent(Q, P, u, v)).length * 90;
             }
@@ -586,6 +610,7 @@
         racine.classList.add("has-detail");
         panneau.inert = false;
         ctx.setTitre(`${c.nom} — Compétences`);
+        recadrer();
         mettreEnEvidence();
         if (!OS.reduceMotion) {
           contenuPanneau.animate([{ opacity: 0, transform: "translateX(14px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.2, .8, .2, 1)" });
@@ -600,6 +625,7 @@
         racine.classList.remove("has-detail");
         panneau.inert = true;
         ctx.setTitre("Compétences");
+        recadrer();
         mettreEnEvidence();
         // On rend le focus au point de la compétence qu'on vient de fermer
         if (panneau.contains(document.activeElement)) noeuds.get(ancien)?.el.focus({ preventScroll: true });

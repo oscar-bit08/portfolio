@@ -17,23 +17,28 @@
    ===================================================================== */
 .graph {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 0px;
   height: 100%;
+  overflow: hidden;
   background: rgba(7, 13, 27, .82);           /* vitre bien plus sombre : le bureau ne transparaît pas */
-  transition: grid-template-columns .45s var(--ease-out);
 }
-/* Le panneau s'ouvre : sa colonne s'élargit, le graphe se recentre à côté */
-.graph.has-detail { grid-template-columns: minmax(0, 1fr) min(400px, 44cqw); }
 
 .graph__stage {
   position: relative;
-  min-width: 0;
+  height: 100%;
   overflow: hidden;
   /* Papier pointé, comme une carte mentale */
   background-image: radial-gradient(rgba(255, 255, 255, .075) 1px, transparent 1.3px);
   background-size: 22px 22px;
   background-position: 11px 11px;
+}
+
+/* Panneau ouvert : l'arbre garde sa taille et glisse vers la gauche
+   (--decalage, posé par competences.js) si la compétence ouverte
+   passerait sous le panneau */
+.graph__links,
+.graph__nodes {
+  transform: translateX(var(--decalage, 0px));
+  transition: transform .45s var(--ease-out);
 }
 
 /* ----- Lignes ----- */
@@ -272,11 +277,27 @@
 .graph__sizes .gnode__crans { position: static; transform: none; }
 
 /* ----- Panneau de détail ----- */
+/* Il passe PAR-DESSUS l'arbre (qui garde sa taille) : verre sombre
+   qui glisse depuis la droite */
 .graph__panel {
-  min-width: 0;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
   overflow: hidden;
   border-left: 1px solid var(--line);
-  background: rgba(10, 18, 34, .6);
+  background: rgba(10, 18, 34, .9);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: -18px 0 40px rgba(0, 0, 0, .35);
+  transform: translateX(calc(100% + 40px));
+  visibility: hidden;
+  transition: transform .45s var(--ease-out), visibility 0s .45s;
+}
+.graph.has-detail .graph__panel {
+  transform: none;
+  visibility: visible;
+  transition: transform .45s var(--ease-out), visibility 0s;
 }
 /* Largeur fixe : pendant l'ouverture, le contenu est « dévoilé » sans
    se reformater à chaque image */
@@ -426,18 +447,11 @@ button.proj-link:hover { background: rgba(255, 255, 255, .09); border-color: rgb
 
 /* Fenêtre étroite : le détail recouvre le graphe au lieu de le pousser */
 @container fenetre (max-width: 700px) {
-  .graph,
-  .graph.has-detail { grid-template-columns: minmax(0, 1fr) 0px; }
   .graph__panel {
-    position: absolute;
-    inset: 0;
-    z-index: 5;
+    left: 0;
     border-left: 0;
     background: #0b1426;
-    transform: translateX(100%);
-    transition: transform .4s var(--ease-out);
   }
-  .graph.has-detail .graph__panel { transform: none; }
   .graph__panel-inner { width: 100%; }
 }
 
