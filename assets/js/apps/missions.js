@@ -58,37 +58,118 @@
 
   const LIBELLES = { attente: "En attente", cours: "Installation…", ok: "Installé", planifie: "Planifiée" };
 
-  /** Schéma de PRISM : le support passe par le prisme pour atteindre la base. */
+  /** Schéma de PRISM : la demande du support entre dans le prisme comme un
+      rayon de lumière blanche et en ressort décomposée : seules quelques
+      actions précises (les couleurs) atteignent la base de données. */
   const SVG_PRISME = `
-    <svg class="maj-prisme" viewBox="0 0 380 200" role="img" aria-label="Le support passe par PRISM, qui ne laisse passer que les actions nécessaires vers la base de données">
+    <svg class="maj-prisme" viewBox="0 0 380 210" role="img" aria-label="Le support passe par PRISM, qui ne laisse passer que les actions nécessaires vers la base de données">
       <defs>
-        <linearGradient id="maj-prisme-verre" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/>
+        <!-- Verre : clair en haut à gauche, presque transparent au centre -->
+        <linearGradient id="maj-pr-verre" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".34"/>
+          <stop offset=".45" stop-color="#9fb4ff" stop-opacity=".07"/>
+          <stop offset="1" stop-color="#fff" stop-opacity=".2"/>
         </linearGradient>
+        <!-- Arêtes : très lumineuses au sommet, plus douces à la base -->
+        <linearGradient id="maj-pr-arete" x1="180" y1="36" x2="180" y2="148" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#fff"/>
+          <stop offset="1" stop-color="#fff" stop-opacity=".35"/>
+        </linearGradient>
+        <!-- Spectre : rouge en haut (le moins dévié), violet en bas -->
+        <linearGradient id="maj-pr-spectre" x1="0" y1="82" x2="0" y2="124" gradientUnits="userSpaceOnUse">
+          <stop offset="0"   stop-color="#ff3b3b"/>
+          <stop offset=".18" stop-color="#ff8a1f"/>
+          <stop offset=".34" stop-color="#ffe14a"/>
+          <stop offset=".52" stop-color="#4ade80"/>
+          <stop offset=".7"  stop-color="#38bdf8"/>
+          <stop offset=".86" stop-color="#6366f1"/>
+          <stop offset="1"   stop-color="#a855f7"/>
+        </linearGradient>
+        <!-- L'éventail s'estompe en approchant de la base -->
+        <linearGradient id="maj-pr-fondu" x1="210" y1="0" x2="300" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#fff"/>
+          <stop offset="1" stop-color="#fff" stop-opacity=".55"/>
+        </linearGradient>
+        <mask id="maj-pr-masque-eventail"><rect width="380" height="210" fill="url(#maj-pr-fondu)"/></mask>
+        <!-- Rayon intérieur : blanc qui se colore en traversant le verre -->
+        <linearGradient id="maj-pr-interieur" x1="151" y1="0" x2="214" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
+          <stop offset="1" stop-color="#ffd9f0" stop-opacity=".55"/>
+        </linearGradient>
+        <!-- Reflet au sol, qui disparaît vers le bas -->
+        <linearGradient id="maj-pr-sol" x1="0" y1="148" x2="0" y2="196" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#fff" stop-opacity=".5"/>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <mask id="maj-pr-masque-sol"><rect y="148" width="380" height="60" fill="url(#maj-pr-sol)"/></mask>
+        <linearGradient id="maj-pr-ligne-sol" x1="0" x2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+          <stop offset=".5" stop-color="#fff" stop-opacity=".35"/>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="maj-pr-impact">
+          <stop offset="0" stop-color="#fff"/>
+          <stop offset=".35" stop-color="#fff" stop-opacity=".5"/>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="maj-pr-flou" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+        <filter id="maj-pr-halo" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="7"/></filter>
       </defs>
-      <!-- Faisceau d'entrée (les demandes du support) -->
-      <path d="M78 100 L160 100" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/>
-      <!-- Faisceaux de sortie : seules quelques actions passent -->
-      <path d="M196 96 L270 70" stroke="#4cc2ff" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M197 104 L270 100" stroke="#4ade80" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M196 112 L270 130" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round"/>
+
+      <!-- Sol : une ligne de lumière et le reflet du prisme -->
+      <path d="M96 148 H264" stroke="url(#maj-pr-ligne-sol)" stroke-width="1"/>
+      <g mask="url(#maj-pr-masque-sol)" opacity=".35">
+        <path d="M180 256 L232 148 H128 Z" fill="url(#maj-pr-verre)" stroke="#fff" stroke-opacity=".4"/>
+      </g>
+
+      <!-- Rayon d'entrée : la demande du support -->
+      <path d="M78 101 H151" stroke="#fff" stroke-width="9" opacity=".22" filter="url(#maj-pr-halo)"/>
+      <path d="M78 101 H151" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+      <circle class="maj-prisme__photon" cx="80" cy="101" r="3.2" fill="#fff"/>
+
+      <!-- Éventail de couleurs : les seules actions qui passent -->
+      <!-- Il s'élargit seulement jusqu'à la hauteur du cylindre et finit
+           derrière lui (coupé à x = 288, caché par la base) -->
+      <clipPath id="maj-pr-coupe"><rect width="288" height="210"/></clipPath>
+      <g class="maj-prisme__eventail" mask="url(#maj-pr-masque-eventail)" clip-path="url(#maj-pr-coupe)">
+        <path d="M208 96 L215.5 113 L292 124 L292 81 Z" fill="url(#maj-pr-spectre)" filter="url(#maj-pr-halo)" opacity=".75"/>
+        <path d="M208 96 L215.5 113 L292 124 L292 81 Z" fill="url(#maj-pr-spectre)" opacity=".85"/>
+      </g>
+
       <!-- Le prisme -->
-      <path d="M180 54 L224 138 H136 Z" fill="url(#maj-prisme-verre)" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M180 36 L232 146 H128 Z" fill="#05060c" opacity=".55"/>
+      <path d="M180 36 L232 146 H128 Z" fill="url(#maj-pr-verre)"/>
+      <!-- Rayon qui traverse le verre -->
+      <path d="M151 100 L151 102 L215.5 113 L208 96 Z" fill="url(#maj-pr-interieur)" opacity=".6"/>
+      <path d="M151 100 L151 102 L215.5 113 L208 96 Z" fill="#fff" opacity=".35" filter="url(#maj-pr-flou)"/>
+      <!-- Biseau intérieur et arêtes -->
+      <path d="M180 52 L220 139 H140 Z" fill="none" stroke="#fff" stroke-opacity=".14" stroke-linejoin="round"/>
+      <path d="M180 36 L232 146 H128 Z" fill="none" stroke="url(#maj-pr-arete)" stroke-width="1.6" stroke-linejoin="round"/>
+      <!-- Reflets : l'arête gauche capte la lumière, une facette brille -->
+      <path d="M179 40 L134 140" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".5" filter="url(#maj-pr-flou)"/>
+      <path d="M186 58 L200 88" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".16" filter="url(#maj-pr-flou)"/>
+      <!-- Point d'impact du rayon -->
+      <circle cx="151" cy="101" r="11" fill="url(#maj-pr-impact)" class="maj-prisme__impact"/>
+      <!-- Éclat au sommet -->
+      <g class="maj-prisme__eclat" transform="translate(180 36)">
+        <path d="M0 -9 L1.6 -1.6 L9 0 L1.6 1.6 L0 9 L-1.6 1.6 L-9 0 L-1.6 -1.6 Z" fill="#fff"/>
+      </g>
+
       <!-- Support (à gauche) -->
-      <g transform="translate(14 74)">
+      <g transform="translate(14 75)">
         <rect width="64" height="52" rx="10" fill="#111" stroke="#fff" stroke-opacity=".3"/>
         <circle cx="32" cy="20" r="7" fill="#fff" opacity=".85"/>
         <path d="M18 42c2-7 7-10 14-10s12 3 14 10" fill="#fff" opacity=".85"/>
       </g>
       <!-- Base de données (à droite) -->
-      <g transform="translate(276 64)" fill="#111" stroke="#fff" stroke-opacity=".5" stroke-width="1.5">
+      <g transform="translate(284 65)" fill="#111" stroke="#fff" stroke-opacity=".5" stroke-width="1.5">
         <path d="M0 10v52c0 5.5 15.7 10 35 10s35-4.5 35-10V10"/>
         <ellipse cx="35" cy="10" rx="35" ry="10"/>
         <path d="M0 36c0 5.5 15.7 10 35 10s35-4.5 35-10" fill="none"/>
       </g>
-      <text x="46" y="148" text-anchor="middle">Support</text>
-      <text x="180" y="162" text-anchor="middle" class="maj-prisme__nom">PRISM</text>
-      <text x="311" y="160" text-anchor="middle">Base de données</text>
+      <text x="46" y="150" text-anchor="middle">Support</text>
+      <text x="180" y="170" text-anchor="middle" class="maj-prisme__nom">PRISM</text>
+      <text x="319" y="162" text-anchor="middle">Base de données</text>
     </svg>`;
 
   /** Construit le visuel qui accompagne une étape. */
@@ -198,6 +279,15 @@
       </div>
 
       <!-- Phase 2 : les missions défilent -->
+      <!-- Fond : voiles de couleur très légers qui glissent avec le défilement,
+           et quelques éclats de lumière -->
+      <div class="maj-fond" aria-hidden="true">
+        <i class="maj-voile maj-voile--bleu"></i>
+        <i class="maj-voile maj-voile--soie"></i>
+        <i class="maj-voile maj-voile--violet"></i>
+        ${[[14, 22, 0], [82, 16, 1.7], [68, 74, 3.1], [26, 82, 4.4], [92, 52, 2.3]]
+          .map(([x, y, d]) => `<b class="maj-eclat" style="--x:${x}%;--y:${y}%;--d:${d}s"></b>`).join("")}
+      </div>
       <div class="maj-tube" aria-hidden="true">
         <div class="maj-tube__verre">
           <div class="maj-eau">

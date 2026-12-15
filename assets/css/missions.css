@@ -3,6 +3,7 @@
    =====================================================================
    Plein écran noir, comme une mise à jour Windows.
      1. L'écran et ses phases (démarrage, chargement, puis contenu)
+     1 bis. Le fond : voiles de couleur et éclats
      2. Le cercle de points de Windows
      2 bis. La sphère de chargement (transition)
      3. Le tube d'eau (à gauche)
@@ -68,6 +69,89 @@
 /* Redémarrage : retour au premier écran */
 .maj-ecran.is-redemarrage .maj-demarrage { opacity: 1; visibility: visible; }
 .maj-ecran.is-redemarrage :is(.maj-tube, .maj-haut, .maj-defile) { opacity: 0; visibility: hidden; transition-delay: 0s; }
+
+/* ---------------------------------------------------------------------
+   1 bis. LE FOND : VOILES DE COULEUR ET ÉCLATS
+   ---------------------------------------------------------------------
+   Inspiré des dégradés « soyeux » sur fond noir : un voile bleu-indigo,
+   une bande orange-rouge et une touche violette, très flous et très peu
+   opaques. Ils glissent et tournent avec le défilement (--niveau, via la
+   propriété translate/rotate) et respirent lentement (transform).
+   --------------------------------------------------------------------- */
+.maj-fond {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.6s ease .6s;
+}
+.maj-ecran.is-contenu .maj-fond { opacity: 1; }
+.maj-ecran.is-redemarrage .maj-fond { opacity: 0; transition-delay: 0s; transition-duration: .5s; }
+
+.maj-voile {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  will-change: transform;
+}
+/* Bleu-indigo, en haut à droite : descend vers le centre au fil du défilement */
+.maj-voile--bleu {
+  top: -18vh;
+  right: -12vw;
+  width: 62vmax;
+  height: 46vmax;
+  background: radial-gradient(closest-side, rgba(84, 98, 255, .55), rgba(46, 52, 190, .28) 55%, transparent);
+  opacity: .5;
+  translate: calc(var(--niveau) * -18vw) calc(var(--niveau) * 40vh);
+  rotate: calc(var(--niveau) * 35deg);
+  animation: maj-respire-voile 14s ease-in-out infinite;
+}
+/* Bande soyeuse orange-rouge, en diagonale : remonte depuis le bas */
+.maj-voile--soie {
+  bottom: -30vh;
+  left: -20vw;
+  width: 120vmax;
+  height: 20vmax;
+  background: linear-gradient(90deg, transparent, rgba(255, 106, 38, .7) 38%, rgba(232, 40, 82, .55) 62%, transparent);
+  opacity: .24;
+  rotate: calc(-24deg + var(--niveau) * 10deg);
+  translate: 0 calc(var(--niveau) * -55vh);
+  animation: maj-respire-voile 18s ease-in-out -6s infinite;
+}
+/* Touche violette, discrète, à gauche */
+.maj-voile--violet {
+  top: 38vh;
+  left: 4vw;
+  width: 34vmax;
+  height: 30vmax;
+  background: radial-gradient(closest-side, rgba(168, 85, 247, .5), transparent);
+  opacity: .2;
+  translate: calc(var(--niveau) * 30vw) calc(var(--niveau) * -20vh);
+  animation: maj-respire-voile 16s ease-in-out -3s infinite;
+}
+@keyframes maj-respire-voile {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12) translateY(-2%); }
+}
+
+/* Éclats : petites étoiles qui scintillent de temps en temps */
+.maj-eclat {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+  opacity: 0;
+  animation: maj-scintille 6s ease-in-out var(--d) infinite;
+}
+@keyframes maj-scintille {
+  0%, 70%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); }
+  80% { opacity: .75; transform: scale(1) rotate(45deg); }
+  90% { opacity: 0; transform: scale(.4) rotate(90deg); }
+}
 
 /* ---------------------------------------------------------------------
    2. CERCLE DE POINTS (façon Windows)
@@ -574,6 +658,18 @@
   box-shadow: 0 30px 70px rgba(0, 0, 0, .7);
 }
 .maj-photo img { display: block; width: 100%; height: auto; }
+/* Surbrillance : un reflet traverse la carte quand l'étape apparaît */
+.maj-photo { position: relative; }
+.maj-photo::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .38) 50%, transparent);
+  transform: translateX(-160%) skewX(-18deg);
+  pointer-events: none;
+}
+.is-vue .maj-photo::after { transform: translateX(330%) skewX(-18deg); transition: transform 1.4s cubic-bezier(.4, 0, .2, 1) .55s; }
 /* Logo : posé sur une carte blanche, centré */
 .maj-photo--logo {
   display: grid;
@@ -703,7 +799,25 @@
 .maj-equipes span { display: block; font-size: 12px; color: rgba(255, 255, 255, .5); }
 
 /* Schéma de PRISM */
-.maj-prisme { display: block; width: 100%; height: auto; }
+.maj-prisme { display: block; width: 100%; height: auto; overflow: visible; }
+/* Une impulsion de lumière file le long du rayon d'entrée */
+.maj-prisme__photon {
+  filter: drop-shadow(0 0 4px #fff);
+  animation: maj-photon 2.6s cubic-bezier(.5, 0, .7, 1) infinite;
+}
+@keyframes maj-photon {
+  0% { transform: translateX(0); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateX(70px); opacity: 0; }
+}
+/* L'éventail s'illumine à chaque impulsion */
+.maj-prisme__eventail { animation: maj-eventail 2.6s ease-in-out infinite; }
+@keyframes maj-eventail { 0%, 100% { opacity: .78; } 55% { opacity: 1; } }
+.maj-prisme__impact { transform-box: fill-box; transform-origin: center; animation: maj-impact 2.6s ease-out infinite; }
+@keyframes maj-impact { 0%, 80% { transform: scale(.7); opacity: .6; } 92% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(.7); opacity: .6; } }
+/* Éclat au sommet du prisme */
+.maj-prisme__eclat path { transform-box: fill-box; transform-origin: center; animation: maj-scintille 5s ease-in-out 1s infinite; }
 .maj-prisme text { font: 400 13px var(--font-ui); fill: rgba(255, 255, 255, .65); }
 .maj-prisme .maj-prisme__nom { font-weight: 600; letter-spacing: .12em; fill: #fff; }
 
@@ -778,6 +892,10 @@
   .maj-defile { transform: none; }
   .maj-defile { scroll-behavior: auto; }
   .maj-etape__visuel, .maj-etape__texte, .maj-intro > *, .maj-fin > * { opacity: 1; transform: none; transition: none; }
+  .maj-voile, .maj-eclat, .maj-prisme *, .maj-prisme__eclat path { animation: none; }
+  .maj-voile { translate: none; rotate: none; }
+  .maj-voile--soie { rotate: -24deg; }
+  .maj-photo::after { display: none; }
 }
 
 /* ---------------------------------------------------------------------
