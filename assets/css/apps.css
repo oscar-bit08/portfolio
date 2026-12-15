@@ -58,6 +58,7 @@
 /* Pointillés vers les compétences des mêmes projets (ils défilent doucement) */
 .glink--extra {
   fill: none;
+  stroke-linecap: butt;
   stroke: var(--c);
   stroke-width: 1.3;
   stroke-dasharray: 4 6;
@@ -90,10 +91,8 @@
 .gnode:focus-visible { outline: none; }
 .gnode.is-dragging { z-index: 2; cursor: grabbing; }
 
-/* Compétence : un disque avec son symbole. Son style dit le niveau :
-     data-niv 3-4 (maîtrisé)    → disque blanc, symbole sombre teinté ;
-     data-niv 2 (en progression)→ disque sombre cerclé de blanc ;
-     data-niv 1 (notions)       → disque sombre en pointillés.
+/* Compétence : un disque sombre avec son symbole, le même pour toutes
+   (le niveau se lit aux crans dessous).
    --r  = rayon (posé par competences.js) ;
    --k  = facteur de taille (réduit en mode compact) ;
    --rr = rayon réellement affiché, utilisé aussi pour placer crans et nom. */
@@ -109,16 +108,9 @@
   border-radius: 50%;
   color: var(--c);
   background: #0f1a2e;
-  border: 2px solid rgba(255, 255, 255, .7);
+  border: 2px solid rgba(255, 255, 255, .55);
   transition: transform .3s var(--ease-spring), border-color .25s, box-shadow .25s;
 }
-.gnode[data-niv="3"] .gnode__dot,
-.gnode[data-niv="4"] .gnode__dot {
-  color: color-mix(in srgb, var(--c) 55%, #0b1322);
-  background: #e9f0fb;
-  border-color: #fff;
-}
-.gnode[data-niv="1"] .gnode__dot { background: #0b1322; border-style: dashed; border-color: rgba(255, 255, 255, .45); }
 .gnode__dot svg { width: calc(var(--rr) * .95); height: calc(var(--rr) * .95); }
 .gnode--skill:hover .gnode__dot,
 .gnode--skill.is-focus .gnode__dot {
@@ -276,16 +268,8 @@
 .graph__cat[aria-pressed="true"] { background: var(--accent-strong); border-color: transparent; color: #fff; }
 .graph__sizes { display: flex; align-items: center; gap: 12px; font-size: 11px; color: var(--text-faint); }
 .graph__sizes span { display: inline-flex; align-items: center; gap: 6px; }
-/* Mêmes disques que dans l'arbre, en petit */
-.graph__sizes i {
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: #0f1a2e;
-  border: 2px solid rgba(255, 255, 255, .7);
-}
-.graph__sizes i[data-niv="3"] { background: #e9f0fb; border-color: #fff; }
-.graph__sizes i[data-niv="1"] { background: #0b1322; border-style: dashed; border-color: rgba(255, 255, 255, .45); }
+/* Mêmes crans que sous les points */
+.graph__sizes .gnode__crans { position: static; transform: none; }
 
 /* ----- Panneau de détail ----- */
 .graph__panel {

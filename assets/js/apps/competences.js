@@ -10,9 +10,8 @@
        sont réparties sur deux anneaux : les plus maîtrisées à l'intérieur
        (reliées au domaine), les autres à l'extérieur (reliées à la
        compétence intérieure voisine).
-   Le style du point indique le niveau : disque blanc = maîtrisé
-   (Opérationnel ou Avancé), disque sombre = en progression, pointillés =
-   notions. Les 4 crans de couleur sous le point le précisent.
+   Tous les points ont le même style ; les 4 crans de couleur sous chaque
+   point indiquent le niveau (1 = Notions … 4 = Avancé).
 
    Interactions :
      - survol d'une compétence → son chemin s'allume et des pointillés
@@ -109,10 +108,9 @@
               <div class="graph__cats" role="group" aria-label="Mettre un domaine en évidence">
                 ${categories.map((cat) => `<button class="graph__cat" type="button" data-cat="${cat.id}" aria-pressed="false" title="${OS.esc(cat.nom)}">${OS.esc(cat.court || cat.nom)}</button>`).join("")}
               </div>
-              <div class="graph__sizes" aria-label="Le style du point indique le niveau">
-                <span><i data-niv="3"></i>Maîtrisé</span>
-                <span><i data-niv="2"></i>En progression</span>
-                <span><i data-niv="1"></i>Notions</span>
+              <div class="graph__sizes" aria-label="Les crans sous chaque point indiquent le niveau">
+                <span class="gnode__crans" style="--c:var(--accent)" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span>
+                Niveau : de ${DATA.niveaux[1]} (1 cran) à ${DATA.niveaux[4]} (4 crans)
               </div>
             </div>
           </div>
@@ -272,8 +270,10 @@
         n.el.dataset.side = "bottom";      // nom sous le point, sous les crans
       }
 
-      /** Applique les positions aux nœuds (transform) et aux lignes. */
-      function dessiner() {
+      /** Applique les positions aux nœuds (transform) et aux lignes.
+          « rapide » (pendant un glisser) : pointillés en ligne droite, sans
+          calcul de détour, recalculés une fois le point immobile. */
+      function dessiner(rapide = false) {
         noeuds.forEach((n) => {
           n.el.style.transform = `translate(${(n.x + n.dx).toFixed(1)}px, ${(n.y + n.dy).toFixed(1)}px)`;
         });
@@ -285,7 +285,7 @@
           el.setAttribute("x2", (b.x + b.dx).toFixed(1));
           el.setAttribute("y2", (b.y + b.dy).toFixed(1));
         });
-        dessinerExtras();
+        dessinerExtras(rapide);
       }
 
       /* ---------------------------------------------------------------
@@ -293,8 +293,8 @@
          ---------------------------------------------------------------
          - « focus » : la compétence survolée ou sélectionnée ;
          - ses compétences voisines restent bien visibles, reliées par
-           des pointillés de sa couleur (courbes qui passent par l'intérieur
-           du graphe) ;
+           des pointillés de sa couleur (chemins directs qui contournent
+           ce qui n'est pas concerné) ;
          - les autres points s'estompent.
          --------------------------------------------------------------- */
       let selection = null;       // id de la compétence ouverte dans le panneau
@@ -335,17 +335,164 @@
         dessinerExtras();
       }
 
-      /** Courbe de Bézier entre deux compétences, tirée vers la racine. */
-      function dessinerExtras() {
-        const centre = noeuds.get("centre");
-        extras.forEach(({ de, vers, el }) => {
-          const a = noeuds.get(de);
-          const b = noeuds.get(vers);
-          const ax = a.x + a.dx, ay = a.y + a.dy, bx = b.x + b.dx, by = b.y + b.dy;
-          // Point de contrôle : milieu du segment, rapproché de la racine
-          const mx = (ax + bx) / 2 + (centre.x - (ax + bx) / 2) * 0.4;
-          const my = (ay + by) / 2 + (centre.y - (ay + by) / 2) * 0.4;
-          el.setAttribute("d", `M${ax.toFixed(1)} ${ay.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}`);
+      /* Pointillés vers les compétences voisines : le chemin le plus direct
+         possible, qui part du BORD du cercle (du côté où il va) et contourne
+         les points, étiquettes et lignes qui ne sont pas concernés.
+         Pour chaque pointillé, on essaie une ligne droite puis des courbes
+         de plus en plus bombées (d'un côté ou de l'autre), et on garde celle
+         qui touche le moins d'obstacles, ne croise ni les autres pointillés
+         ni le chemin éclairé, croise le moins de lignes grises et s'écarte
+         le moins de la ligne droite. */
+      const ECHANTILLONS = 24;
+
+      /** Obstacles à éviter : disques des points, étiquettes, pastilles. */
+      function obstacles(de, vers) {
+        const liste = [];
+        const k = compact ? 0.72 : 1;
+        const rr = RAYON * k;
+        const nomsVisibles = !racine.classList.contains("graph--serre");
+        noeuds.forEach((n) => {
+          const x = n.x + n.dx, y = n.y + n.dy;
+          const bout = n.id === de || n.id === vers;
+          if (n.type === "skill") {
+            if (!bout) liste.push({ cercle: true, x, y, r: rr + 9 });
+            // Crans + nom, sous le point
+            const etiquette = n.el.querySelector(".gnode__label");
+            const l = nomsVisibles ? etiquette.offsetWidth : 34;
+            const h = nomsVisibles ? etiquette.offsetHeight + 9 : 5;
+            liste.push({ x1: x - l / 2 - 5, y1: y + rr + 2, x2: x + l / 2 + 5, y2: y + rr + 6 + h + 4 });
+          } else if (n.type === "hub") {
+            const pastille = n.el.querySelector(".gnode__pill");
+            const l = pastille.offsetWidth / 2 + 6, h = pastille.offsetHeight / 2 + 6;
+            liste.push({ x1: x - l, y1: y - h, x2: x + l, y2: y + h });
+          } else {
+            liste.push({ cercle: true, x, y, r: 42 });
+          }
+        });
+        return liste;
+      }
+
+      const dedans = (o, px, py) => o.cercle
+        ? (px - o.x) ** 2 + (py - o.y) ** 2 < o.r ** 2
+        : px > o.x1 && px < o.x2 && py > o.y1 && py < o.y2;
+
+      /** Les segments [p1,p2] et [p3,p4] se croisent-ils ? */
+      function seCroisent(p1, p2, p3, p4) {
+        const d = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+        return d(p1, p2, p3) * d(p1, p2, p4) < 0 && d(p3, p4, p1) * d(p3, p4, p2) < 0;
+      }
+
+      /** Point de la courbe quadratique A → (contrôle C) → B, à t ∈ [0, 1]. */
+      const point = (A, C, B, t) => [
+        (1 - t) ** 2 * A[0] + 2 * (1 - t) * t * C[0] + t * t * B[0],
+        (1 - t) ** 2 * A[1] + 2 * (1 - t) * t * C[1] + t * t * B[1]
+      ];
+
+      function dessinerExtras(rapide = false) {
+        if (!extras.length) return;
+        const l = scene.clientWidth, h = scene.clientHeight;
+        const rr = RAYON * (compact ? 0.72 : 1);
+        if (rapide) {
+          extras.forEach(({ de, vers, el }) => {
+            const a = noeuds.get(de), b = noeuds.get(vers);
+            const A = [a.x + a.dx, a.y + a.dy], B = [b.x + b.dx, b.y + b.dy];
+            const d = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
+            const ux = (B[0] - A[0]) / d * (rr + 4), uy = (B[1] - A[1]) / d * (rr + 4);
+            el.setAttribute("d", `M${(A[0] + ux).toFixed(1)} ${(A[1] + uy).toFixed(1)}L${(B[0] - ux).toFixed(1)} ${(B[1] - uy).toFixed(1)}`);
+          });
+          return;
+        }
+        // Lignes de l'arbre qui ne sont pas sur le chemin éclairé
+        const lignes = liens
+          .filter(({ el }) => !el.classList.contains("is-on"))
+          .map(({ de, vers }) => {
+            const a = noeuds.get(de), b = noeuds.get(vers);
+            return [[a.x + a.dx, a.y + a.dy], [b.x + b.dx, b.y + b.dy], de, vers];
+          });
+
+        // Lignes éclairées (chemin racine → compétence) : à ne pas croiser non plus
+        const eclairees = liens
+          .filter(({ el }) => el.classList.contains("is-on"))
+          .map(({ de, vers }) => {
+            const a = noeuds.get(de), b = noeuds.get(vers);
+            return [[a.x + a.dx, a.y + a.dy], [b.x + b.dx, b.y + b.dy], de, vers];
+          });
+
+        /* Préparation de chaque pointillé : ses extrémités, ses obstacles
+           et ses courbes candidates (droite, puis de plus en plus bombées).
+           Chaque candidate est échantillonnée du bord d'un cercle au bord
+           de l'autre. */
+        const FACTEURS = [0, 0.05, -0.05, 0.1, -0.1, 0.15, -0.15, 0.2, -0.2, 0.26, -0.26, 0.33, -0.33, 0.4, -0.4];
+        const bord = (P, cible) => {
+          const dx = cible[0] - P[0], dy = cible[1] - P[1];
+          const d = Math.hypot(dx, dy) || 1;
+          return [P[0] + (dx / d) * (rr + 4), P[1] + (dy / d) * (rr + 4)];
+        };
+        const traces = extras.map(({ de, vers }) => {
+          const a = noeuds.get(de), b = noeuds.get(vers);
+          const A = [a.x + a.dx, a.y + a.dy], B = [b.x + b.dx, b.y + b.dy];
+          const long = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
+          const px = -(B[1] - A[1]) / long, py = (B[0] - A[0]) / long;   // perpendiculaire
+          const obs = obstacles(de, vers);
+          const exclues = ([, , d, v]) => d !== de && v !== de && d !== vers && v !== vers;
+          const grises = lignes.filter(exclues);
+          const chemin = eclairees.filter(exclues);
+
+          const candidates = FACTEURS.map((f) => {
+            const C = [(A[0] + B[0]) / 2 + px * f * long, (A[1] + B[1]) / 2 + py * f * long];
+            const D = bord(A, C), F = bord(B, C);
+            const points = [D];
+            for (let i = 1; i <= ECHANTILLONS; i++) points.push(point(D, C, F, i / ECHANTILLONS));
+            // Coût fixe : courbure (qui grandit vite : les grands arcs sont
+            // rares), obstacles touchés, sortie de la scène, lignes croisées
+            let fixe = f * f * 700;
+            const touches = new Set();
+            for (let i = 1; i < points.length; i++) {
+              const P = points[i], Q = points[i - 1];
+              obs.forEach((o, k) => { if (dedans(o, P[0], P[1])) touches.add(k); });
+              if (P[0] < 4 || P[1] < 4 || P[0] > l - 4 || P[1] > h - 4) fixe += 100;
+              fixe += grises.filter(([u, v]) => seCroisent(Q, P, u, v)).length * 7;
+              fixe += chemin.filter(([u, v]) => seCroisent(Q, P, u, v)).length * 90;
+            }
+            fixe += touches.size * 70;
+            return { C, D, F, points, fixe };
+          });
+          return { candidates, choix: null };
+        });
+
+        /** Nombre de croisements entre deux polylignes. */
+        const croisements = (p, q) => {
+          let n = 0;
+          for (let i = 1; i < p.length; i++) {
+            for (let j = 1; j < q.length; j++) if (seCroisent(p[i - 1], p[i], q[j - 1], q[j])) n++;
+          }
+          return n;
+        };
+
+        /* Choix des courbes : d'abord chacune pour elle-même, puis on
+           reprend chaque pointillé en tenant compte des autres, jusqu'à ce
+           que plus rien ne change. Un croisement entre pointillés coûte
+           plus cher que n'importe quelle courbure : comme ils partent tous
+           du même point, des lignes droites ne se croisent jamais, il
+           existe donc toujours une solution sans croisement. */
+        traces.forEach((t) => { t.choix = t.candidates.reduce((m, c) => (c.fixe < m.fixe ? c : m)); });
+        for (let passe = 0; passe < 6; passe++) {
+          let change = false;
+          traces.forEach((t) => {
+            const autres = traces.filter((u) => u !== t).map((u) => u.choix.points);
+            let meilleur = null, coutMin = Infinity;
+            t.candidates.forEach((c) => {
+              const cout = c.fixe + autres.reduce((s, pts) => s + croisements(c.points, pts) * 200, 0);
+              if (cout < coutMin) { coutMin = cout; meilleur = c; }
+            });
+            if (meilleur !== t.choix) { t.choix = meilleur; change = true; }
+          });
+          if (!change) break;
+        }
+
+        extras.forEach(({ el }, i) => {
+          const { C, D, F } = traces[i].choix;
+          el.setAttribute("d", `M${D[0].toFixed(1)} ${D[1].toFixed(1)}Q${C[0].toFixed(1)} ${C[1].toFixed(1)} ${F[0].toFixed(1)} ${F[1].toFixed(1)}`);
         });
       }
 
@@ -484,7 +631,7 @@
             enMouvement = true;
           }
         });
-        dessiner();
+        dessiner(enMouvement);
         boucle = enMouvement ? requestAnimationFrame(ressort) : 0;
       }
 
@@ -509,7 +656,7 @@
           }
           n.dx = depart.dx + mx;
           n.dy = depart.dy + my;
-          dessiner();
+          dessiner(true);
         };
         const lacher = () => {
           bouton.removeEventListener("pointermove", bouger);
