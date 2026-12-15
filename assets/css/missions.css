@@ -9,6 +9,7 @@
      4. La barre du haut
      5. Les étapes (texte + visuel) et leurs visuels
      6. Fin, petits écrans, réduction des animations
+     7. Cloche de notifications · 8. Notification de mise à jour
 
    --niveau    : niveau de l'eau, de 0 à 1 (écrit par missions.js)
    --agitation : hauteur des vagues, de 0 (calme) à 1 (remuée)
@@ -780,7 +781,61 @@
 }
 
 /* ---------------------------------------------------------------------
-   7. NOTIFICATION « MISE À JOUR DISPONIBLE » (en bas à droite)
+   7. CLOCHE DE NOTIFICATIONS (en bas à droite du bureau)
+   ---------------------------------------------------------------------
+   Petit bouton rond en verre. Quand une mise à jour attend, une pastille
+   rouge « 1 » s'affiche et un anneau s'élargit doucement autour.
+   --------------------------------------------------------------------- */
+.maj-cloche {
+  position: fixed;
+  z-index: 7050;
+  right: 14px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--text);
+  transition: transform .15s;
+}
+.maj-cloche:hover { transform: scale(1.06); }
+.maj-cloche:active { transform: scale(.95); }
+.maj-cloche:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.maj-cloche[aria-expanded="true"] { --glass-tint: rgba(255, 255, 255, .2); }
+.maj-cloche__badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  display: none;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ff453a;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+  color: #fff;
+}
+.maj-cloche.a-nouvelle .maj-cloche__badge { display: block; }
+.maj-cloche.a-nouvelle::after {          /* anneau qui attire l'œil */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, .5);
+  animation: maj-onde 2.4s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes maj-onde { from { transform: scale(1); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
+.maj-cloche.a-nouvelle svg { animation: maj-sonne 2.4s ease-in-out infinite; transform-origin: 50% 10%; }
+@keyframes maj-sonne { 0%, 70%, 100% { transform: none; } 76% { transform: rotate(14deg); } 82% { transform: rotate(-12deg); } 88% { transform: rotate(6deg); } }
+
+/* ---------------------------------------------------------------------
+   8. NOTIFICATION « MISE À JOUR DISPONIBLE » (au-dessus de la cloche)
    ---------------------------------------------------------------------
    Carte en verre, comme les notifications de Windows 11 : elle glisse
    depuis la droite. Au-dessus des fenêtres et du dock, sous les écrans
@@ -790,7 +845,7 @@
   position: fixed;
   z-index: 7050;
   right: 16px;
-  bottom: calc(var(--bottom-space) + 12px);
+  bottom: 60px;                 /* juste au-dessus de la cloche */
   width: min(360px, calc(100vw - 24px));
   padding: 12px 16px 16px;
   border-radius: var(--radius-lg);
@@ -828,4 +883,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .maj-notif { transform: none; transition: opacity .2s; }
+  .maj-cloche.a-nouvelle::after, .maj-cloche.a-nouvelle svg { animation: none; }
 }

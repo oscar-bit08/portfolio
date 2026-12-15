@@ -23,7 +23,8 @@
 
    C'est une application « action » (comme la Veille) : pas de fenêtre.
    Elle n'a pas d'icône : une notification la propose après la visite de
-   deux modules (section 3).
+   deux modules, et une cloche en bas à droite la garde accessible
+   (section 3).
    Les données viennent de PORTFOLIO.missions (data.js).
    ===================================================================== */
 
@@ -362,7 +363,8 @@
       await OS.sleep(OS.reduceMotion ? 0 : 500);
       nettoyer();
       if (redemarrer) {
-        installee = true;                    // plus de notification ensuite
+        installee = true;                    // la cloche passe à « à jour »
+        majCloche();
         OS.toast({ titre: "OscarOS est à jour", texte: `Missions ${M.version} installées.`, icone: "check", duree: 3500 });
       }
     }
@@ -404,20 +406,27 @@
   }
 
   /* -------------------------------------------------------------------
-     3. NOTIFICATION « MISE À JOUR DISPONIBLE »
+     3. CLOCHE ET NOTIFICATION « MISE À JOUR DISPONIBLE »
      -------------------------------------------------------------------
-     L'application n'a pas d'icône sur le bureau ni dans le dock : elle
-     s'annonce en bas à droite, comme une notification Windows, une fois
-     que le visiteur a ouvert DEUX modules différents (Compétences,
-     Réalisations, Contact, Veille).
-     « Plus tard » ou la croix la rangent ; elle revient au module suivant,
-     tant que la mise à jour n'a pas été installée jusqu'au bout.
+     L'application n'a pas d'icône sur le bureau ni dans le dock.
+     - En bas à droite du bureau, une petite CLOCHE (centre de
+       notifications) est toujours là : un clic ouvre ou ferme la
+       notification du moment.
+     - Une fois que le visiteur a ouvert DEUX modules différents
+       (Compétences, Réalisations, Contact, Veille), la mise à jour devient
+       disponible : la notification s'affiche d'elle-même une première
+       fois, et la cloche porte une pastille « 1 » tant qu'elle n'a pas
+       été installée jusqu'au bout. « Plus tard » la range dans la cloche.
+     - Avant : « Aucune notification ». Après : « OscarOS est à jour »,
+       avec un bouton pour revoir les missions.
      windows.js émet « app:lance » à chaque lancement d'application.
      ------------------------------------------------------------------- */
   const MODULES_AVANT_NOTIF = 2;
   const visites = new Set();   // modules différents déjà ouverts
+  let disponible = false;      // seuil atteint : la mise à jour est proposée
   let installee = false;       // mise à jour suivie jusqu'à « Redémarrer »
   let notif = null;            // la notification affichée (ou null)
+  let cloche = null;           // le bouton cloche
   let minuterieNotif = null;
 
   /** Un écran plein (démarrage, présentation, veille…) recouvre-t-il le bureau ? */
@@ -429,33 +438,67 @@
       .some((sel) => { const el = OS.$(sel); return el && !el.hidden; });
   }
 
-  /** Affiche la notification après un court délai, dès que le bureau est libre. */
-  function planifierNotif(delai = 1400) {
-    clearTimeout(minuterieNotif);
-    minuterieNotif = setTimeout(function essayer() {
-      if (bureauOccupe()) { minuterieNotif = setTimeout(essayer, 1000); return; }
-      afficherNotif();
-    }, delai);
+  /* ----- La cloche ----- */
+  function creerCloche() {
+    const bureau = OS.$("#desktop");
+    if (!bureau || cloche) return;
+    cloche = document.createElement("button");
+    cloche.type = "button";
+    cloche.className = "maj-cloche glass";
+    cloche.innerHTML = `${OS.icon("bell", { taille: 17 })}<span class="maj-cloche__badge" aria-hidden="true">1</span>`;
+    cloche.addEventListener("click", () => (notif ? masquerNotif() : afficherNotif()));
+    bureau.append(cloche);   // dans le bureau : elle disparaît avec lui
+    majCloche();
   }
 
-  function afficherNotif() {
-    if (notif || installee) return;
-    notif = document.createElement("aside");
-    notif.className = "maj-notif glass";
-    notif.setAttribute("aria-label", "Notification : mise à jour disponible");
-    notif.setAttribute("aria-live", "polite");
-    notif.innerHTML = `
+  /** Pastille et texte accessible de la cloche selon l'état. */
+  function majCloche() {
+    if (!cloche) return;
+    const nouvelle = disponible && !installee;
+    cloche.classList.toggle("a-nouvelle", nouvelle);
+    cloche.setAttribute("aria-label", nouvelle ? "Notifications : 1 nouvelle, mise à jour disponible" : "Notifications");
+    cloche.setAttribute("aria-expanded", notif ? "true" : "false");
+    cloche.title = nouvelle ? "Mise à jour disponible" : "Notifications";
+  }
+
+  /* ----- La notification ----- */
+  function contenuNotif() {
+    const entete = `
       <div class="maj-notif__entete">
         <span class="maj-notif__app">${OS.appIcon("missions")}</span>
         <span class="maj-notif__source">Mise à jour d'OscarOS</span>
         <button class="maj-notif__fermer" type="button" aria-label="Fermer la notification">${OS.icon("x", { taille: 14 })}</button>
-      </div>
+      </div>`;
+    if (!disponible) {
+      return `${entete}
+        <p class="maj-notif__titre">Aucune notification</p>
+        <p class="maj-notif__texte">Explorez le bureau : les nouveautés d'OscarOS apparaîtront ici.</p>`;
+    }
+    if (installee) {
+      return `${entete}
+        <p class="maj-notif__titre">OscarOS est à jour</p>
+        <p class="maj-notif__texte">Mise à jour ${OS.esc(M.version)} installée : mes missions chez TDI-Group.</p>
+        <div class="maj-notif__actions">
+          <button class="btn btn--ghost" type="button" data-notif="installer">Revoir mes missions</button>
+        </div>`;
+    }
+    return `${entete}
       <p class="maj-notif__titre">Mise à jour disponible</p>
       <p class="maj-notif__texte">OscarOS ${OS.esc(M.version)} · ${OS.esc(M.titre)}. Découvrez mes missions de ${OS.esc(M.poste)}.</p>
       <div class="maj-notif__actions">
         <button class="btn btn--primary" type="button" data-notif="installer">Installer maintenant</button>
         <button class="btn btn--ghost" type="button" data-notif="plus-tard">Plus tard</button>
       </div>`;
+  }
+
+  function afficherNotif() {
+    if (notif) return;
+    notif = document.createElement("aside");
+    notif.className = "maj-notif glass";
+    notif.id = "maj-notif";
+    notif.setAttribute("aria-label", "Notification");
+    notif.setAttribute("aria-live", "polite");
+    notif.innerHTML = contenuNotif();
 
     notif.addEventListener("click", (e) => {
       if (e.target.closest('[data-notif="installer"]')) {
@@ -466,18 +509,30 @@
       }
     });
 
-    document.body.append(notif);
+    (OS.$("#desktop") || document.body).append(notif);
     void notif.offsetWidth;                  // force le calcul avant la transition
     notif.classList.add("is-visible");
+    majCloche();
   }
 
   async function masquerNotif() {
     if (!notif) return;
     const n = notif;
     notif = null;
+    majCloche();
     n.classList.remove("is-visible");
     await OS.sleep(OS.reduceMotion ? 0 : 350);
     n.remove();
+  }
+
+  /** Première apparition automatique, dès que le bureau est libre. */
+  function planifierNotif(delai = 1400) {
+    clearTimeout(minuterieNotif);
+    minuterieNotif = setTimeout(function essayer() {
+      if (installee) return;
+      if (bureauOccupe()) { minuterieNotif = setTimeout(essayer, 1000); return; }
+      afficherNotif();
+    }, delai);
   }
 
   OS.on("app:lance", (id) => {
@@ -487,8 +542,14 @@
       return;
     }
     visites.add(id);
-    if (!installee && !notif && visites.size >= MODULES_AVANT_NOTIF) planifierNotif();
+    if (!disponible && visites.size >= MODULES_AVANT_NOTIF) {
+      disponible = true;
+      majCloche();
+      planifierNotif();                     // une seule fois ; ensuite, la cloche
+    }
   });
+
+  creerCloche();
 
   OS.registerApp({
     id: "missions",

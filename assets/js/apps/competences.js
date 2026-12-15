@@ -183,8 +183,9 @@
         if (!l || !h) return;
         compact = l < 620;
         racine.classList.toggle("graph--compact", compact);
-        // Fenêtre basse : l'astuce du sous-titre laisse la place au point du haut
-        racine.classList.toggle("graph--bas", h < 620);
+        // Fenêtre basse ou étroite : l'astuce du sous-titre laisse la place
+        // aux points du haut
+        racine.classList.toggle("graph--bas", h < 620 || l < 1200);
 
         const cx = l / 2;
         const cy = h / 2 + (compact ? 6 : 10);    // un peu plus bas : place pour le titre

@@ -268,10 +268,30 @@ window.PORTFOLIO = {
         maitrise: [
           "Versionner un projet avec Git (commits, historique)",
           "Publier et documenter mes projets sur GitHub (README)",
-          "Travailler au quotidien dans VS Code et Spyder"
+          "Travailler au quotidien dans VS Code et Spyder",
+          "Mettre un site en ligne à chaque push : GitHub Pages pour ce portfolio, Vercel pour Dripr"
         ],
-        outils: ["Git", "GitHub", "VS Code", "Spyder"],
-        projets: ["bots-discord", "quartiers-lyon", "pendu", "site-voitures"]
+        outils: ["Git", "GitHub", "GitHub Pages", "Vercel", "VS Code", "Spyder"],
+        projets: ["oscar-os", "dripr", "bots-discord", "quartiers-lyon", "pendu", "site-voitures"]
+      },
+      {
+        id: "api",
+        nom: "API & services web",
+        categorie: "dev",
+        icone: "link",
+        couleur: "#facc15",
+        resume: "Faire dialoguer des logiciels entre eux : appels d'API SOAP en support, paiements et connexion dans mes projets.",
+        niveau: 3,
+        maitrise: [
+          "Appeler une API SOAP pour tester les identifiants renouvelés d'un client en créant une étiquette",
+          "Lire une réponse d'API et un message d'erreur pour en trouver la cause",
+          "Intégrer le paiement d'abonnements avec Stripe",
+          "Mettre en place une connexion sans mot de passe (compte Google ou lien par e-mail)",
+          "Utiliser l'API Discord pour envoyer des messages enrichis"
+        ],
+        outils: ["SOAP", "XML", "HTTP", "Stripe", "discord.py"],
+        projets: ["dripr", "bots-discord"],
+        contextes: ["Alternance — TDI-Group, Customer Care N1 (depuis 2026)"]
       },
       {
         id: "systemes",
@@ -299,9 +319,12 @@ window.PORTFOLIO = {
         categorie: "sys",
         icone: "wrench",
         couleur: "#fbbf24",
-        resume: "Diagnostiquer, réparer et dépanner le matériel comme le logiciel.",
+        resume: "Diagnostiquer et résoudre les incidents : tickets clients en alternance, matériel et postes de travail.",
         niveau: 3,
         maitrise: [
+          "Traiter des tickets clients en support N1 sur un logiciel de transport (TMS)",
+          "Lire les logs applicatifs (Exlabel, Expedito) pour trouver l'origine d'une erreur de création d'étiquette ou de consignation d'un colis",
+          "Escalader au bon service avec un diagnostic clair : Dev, Système & réseau, CSM, Mise en œuvre, Tracking",
           "Analyser et diagnostiquer des problèmes matériels et logiciels",
           "Résoudre des incidents Windows 10/11 (assistance niveau 1-2)",
           "Optimiser les performances logicielles d'un poste",
@@ -309,9 +332,10 @@ window.PORTFOLIO = {
           "Démonter et remonter une tour complète, puis diagnostiquer le démarrage (POST, BIOS / UEFI)",
           "Installer et configurer des postes et leurs périphériques"
         ],
-        outils: ["Windows", "Linux", "Rufus"],
+        outils: ["Exlabel", "Expedito", "SQL Server", "SOAP", "Windows", "Linux", "Rufus"],
         projets: ["tp-demontage-pc"],
         contextes: [
+          "Alternance — TDI-Group, Customer Care N1 (depuis 2026)",
           "Stage d'observation — Mairie de Caluire (juin 2024)",
           "Stage d'observation — CGI Lyon (janv. – févr. 2023)"
         ]
@@ -399,10 +423,12 @@ window.PORTFOLIO = {
           "Interroger une base avec SELECT (filtres, tris, jointures)",
           "Utiliser SQLite dans une application Python / Flask",
           "Travailler avec SQL Server Management Studio",
-          "Initialiser automatiquement une base au premier lancement d'une application"
+          "Initialiser automatiquement une base au premier lancement d'une application",
+          "Interroger au quotidien une base Microsoft SQL Server en support : suivi d'un colis, destinations desservies par un transporteur, clients de nos clients"
         ],
-        outils: ["SQL", "SQLite", "SQL Server Management Studio"],
-        projets: ["quartiers-lyon", "plateforme-interactive", "plateforme-echange"]
+        outils: ["SQL", "Microsoft SQL Server", "SQL Server Management Studio", "SQLite"],
+        projets: ["quartiers-lyon", "plateforme-interactive", "plateforme-echange"],
+        contextes: ["Alternance — TDI-Group, Customer Care N1 (depuis 2026)"]
       },
       {
         id: "donnees",
@@ -417,9 +443,10 @@ window.PORTFOLIO = {
           "Organiser et calculer des données dans Excel",
           "Visualiser des données avec Power BI",
           "Concevoir un système de notation par moyenne pondérée",
-          "Croiser des données réelles : prix au m², transports, espaces verts"
+          "Croiser des données réelles : prix au m², transports, espaces verts",
+          "Croiser des tendances (ventes Vinted, Google Trends, saisons) pour anticiper la demande"
         ],
-        outils: ["Word", "PowerPoint", "Excel", "Power BI"],
+        outils: ["Word", "PowerPoint", "Excel", "Power BI", "Google Trends"],
         projets: ["quartiers-lyon", "bots-discord", "dripr"]
       },
       {
@@ -432,8 +459,8 @@ window.PORTFOLIO = {
         niveau: 4,
         maitrise: [
           "Rédiger des consignes (prompts) précises pour obtenir un résultat exploitable",
-          "Développer avec Claude Code (en cours d'apprentissage)",
-          "Créer des agents IA (en cours d'apprentissage)",
+          "Développer des applications complètes avec Claude Code, comme ce portfolio",
+          "Créer des agents IA et des automatisations (en cours d'approfondissement)",
           "Utiliser l'IA comme assistant de code, de recherche et de synthèse",
           "Générer des images et des vidéos (Sora, NanoBanana)",
           "Synthétiser des sources documentaires avec NotebookLM",
