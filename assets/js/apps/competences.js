@@ -1,15 +1,18 @@
 /* =====================================================================
-   apps/competences.js — APPLICATION « COMPÉTENCES » (graphe)
+   apps/competences.js — APPLICATION « COMPÉTENCES » (arbre)
    =====================================================================
-   Les compétences sont présentées comme un GRAPHE :
-     - au centre, le logo « ob » ;
-     - autour, un point par domaine (Développement, Systèmes…) ;
-     - tout autour, un point par compétence : un disque noir cerclé de SA
-       couleur, avec son symbole (logo du logiciel ou icône) dans la même
-       couleur. La taille du point indique le niveau (plus il est gros,
-       plus je suis à l'aise).
-   De fines lignes grises relient le centre aux domaines, et chaque
-   domaine à ses compétences.
+   Les compétences sont présentées comme un ARBRE DE COMPÉTENCES en
+   éventail, façon jeu vidéo :
+     - en bas au centre, la racine : le logo « ob » ;
+     - trois branches s'ouvrent en demi-cercle : Données & IA à gauche,
+       Développement en haut, Systèmes & réseaux à droite ;
+     - chaque domaine est un nœud sur le premier anneau ; ses compétences
+       sont réparties sur deux anneaux : les plus maîtrisées à l'intérieur
+       (reliées au domaine), les autres à l'extérieur (reliées à la
+       compétence intérieure voisine).
+   Le style du point indique le niveau : disque blanc = maîtrisé
+   (Opérationnel ou Avancé), disque sombre = en progression, pointillés =
+   notions. Les 4 crans de couleur sous le point le précisent.
 
    Interactions :
      - survol d'une compétence → son chemin s'allume et des pointillés
@@ -33,8 +36,16 @@
   /* -------------------------------------------------------------------
      OUTILS
      ------------------------------------------------------------------- */
-  /** Rayon du point selon le niveau (1 = Notions … 4 = Avancé). */
-  const rayon = (niveau) => 14 + niveau * 2.5;
+  /** Rayon d'un point de compétence (le même pour tous : c'est son style
+      et ses crans qui indiquent le niveau). */
+  const RAYON = 22;
+
+  /** Ordre des branches, de gauche à droite (domaine principal au milieu). */
+  const ORDRE_BRANCHES = ["data", "dev", "sys"];
+  const branches = [
+    ...ORDRE_BRANCHES.map((id) => categories.find((k) => k.id === id)).filter(Boolean),
+    ...categories.filter((k) => !ORDRE_BRANCHES.includes(k.id))
+  ];
 
   /**
    * Symbole d'une compétence, dans sa couleur (currentColor) :
@@ -85,6 +96,7 @@
         <div class="graph">
           <div class="graph__stage">
             <svg class="graph__links" aria-hidden="true">
+              <g class="graph__rings"></g>
               <g class="graph__base"></g>
               <g class="graph__extra"></g>
             </svg>
@@ -97,8 +109,10 @@
               <div class="graph__cats" role="group" aria-label="Mettre un domaine en évidence">
                 ${categories.map((cat) => `<button class="graph__cat" type="button" data-cat="${cat.id}" aria-pressed="false" title="${OS.esc(cat.nom)}">${OS.esc(cat.court || cat.nom)}</button>`).join("")}
               </div>
-              <div class="graph__sizes" aria-label="La taille du point indique le niveau">
-                ${[1, 2, 3, 4].map((n) => `<span><i style="--r:${rayon(n)}px"></i>${DATA.niveaux[n]}</span>`).join("")}
+              <div class="graph__sizes" aria-label="Le style du point indique le niveau">
+                <span><i data-niv="3"></i>Maîtrisé</span>
+                <span><i data-niv="2"></i>En progression</span>
+                <span><i data-niv="1"></i>Notions</span>
               </div>
             </div>
           </div>
@@ -109,6 +123,7 @@
 
       const racine = corps.querySelector(".graph");
       const scene = racine.querySelector(".graph__stage");
+      const calqueAnneaux = scene.querySelector(".graph__rings");
       const calqueBase = scene.querySelector(".graph__base");
       const calqueExtra = scene.querySelector(".graph__extra");
       const calqueNoeuds = scene.querySelector(".graph__nodes");
@@ -149,31 +164,48 @@
         "aria-label": "Vue d'ensemble des compétences"
       });
 
-      // Les domaines, puis leurs compétences
-      categories.forEach((cat) => {
+      // Les domaines, puis leurs compétences.
+      // Dans chaque branche, les compétences sont triées par niveau puis
+      // alternées : rang pair → anneau intérieur (relié au domaine),
+      // rang impair → anneau extérieur (relié à la compétence précédente).
+      const ordreBranche = {};    // id du domaine → compétences dans l'ordre de l'éventail
+      const parentDe = {};        // compétence extérieure → compétence intérieure qui la porte
+      branches.forEach((cat) => {
         // Domaine : une pastille posée sur le point (les lignes passent dessous)
         creerNoeud(`cat-${cat.id}`, "hub",
           `<span class="gnode__pill"><i></i>${OS.esc(cat.court || cat.nom)}</span>`,
           { "aria-label": `Mettre en évidence le domaine ${cat.nom}`, "data-cat": cat.id });
         creerLien("centre", `cat-${cat.id}`);
 
-        liste.filter((c) => c.categorie === cat.id).forEach((c) => {
+        const tries = liste.filter((c) => c.categorie === cat.id).sort((a, b) => b.niveau - a.niveau);
+        ordreBranche[cat.id] = tries;
+        tries.forEach((c, i) => {
+          const crans = [1, 2, 3, 4].map((k) => `<i class="${k <= c.niveau ? "on" : ""}"></i>`).join("");
           const n = creerNoeud(c.id, "skill",
-            `<span class="gnode__dot">${symbole(c, Math.round(rayon(c.niveau) * 1.05))}</span>
-             <span class="gnode__label"><strong>${OS.esc(c.nom)}</strong><small>${DATA.niveaux[c.niveau]}</small></span>`,
-            { "aria-label": `${c.nom} — niveau ${DATA.niveaux[c.niveau]}. Afficher le détail`, style: `--c:${c.couleur};--r:${rayon(c.niveau)}px` });
+            `<span class="gnode__dot">${symbole(c, 20)}</span>
+             <span class="gnode__crans" aria-hidden="true">${crans}</span>
+             <span class="gnode__label"><strong>${OS.esc(c.nom)}</strong></span>`,
+            { "aria-label": `${c.nom} — niveau ${DATA.niveaux[c.niveau]}. Afficher le détail`,
+              "data-niv": c.niveau, style: `--c:${c.couleur};--r:${RAYON}px` });
           n.competence = c;
-          creerLien(`cat-${cat.id}`, c.id);
+          n.exterieur = i % 2 === 1;
+          if (n.exterieur) {
+            parentDe[c.id] = tries[i - 1].id;
+            creerLien(tries[i - 1].id, c.id);
+          } else {
+            creerLien(`cat-${cat.id}`, c.id);
+          }
         });
       });
 
       /* ---------------------------------------------------------------
-         2. DISPOSITION (recalculée quand la fenêtre change de taille)
+         2. DISPOSITION EN ÉVENTAIL (recalculée quand la fenêtre change)
          ---------------------------------------------------------------
-         Les compétences sont réparties sur une ELLIPSE (la fenêtre est
-         plus large que haute), dans l'ordre des domaines, avec un petit
-         espace entre deux domaines. Chaque domaine est placé sur une
-         ellipse intérieure, à l'angle moyen de ses compétences.
+         La racine est en bas au centre. Trois anneaux en demi-cercle :
+           r1 → les domaines, r2 → compétences intérieures,
+           r3 → compétences extérieures.
+         Chaque branche occupe un secteur proportionnel à son nombre de
+         compétences, avec un petit espace entre deux branches.
          --------------------------------------------------------------- */
       let compact = false;
 
@@ -183,54 +215,61 @@
         if (!l || !h) return;
         compact = l < 620;
         racine.classList.toggle("graph--compact", compact);
+        // Éventail serré (panneau ouvert, petite fenêtre) : les noms se
+        // chevaucheraient, seul celui du point survolé ou ouvert s'affiche
+        racine.classList.toggle("graph--serre", l < 860);
         // Fenêtre basse ou étroite : l'astuce du sous-titre laisse la place
         // aux points du haut
         racine.classList.toggle("graph--bas", h < 620 || l < 1200);
 
         const cx = l / 2;
-        const cy = h / 2 + (compact ? 6 : 10);    // un peu plus bas : place pour le titre
-        // Place laissée autour pour les étiquettes (plus large sur les côtés).
-        // En mode compact (téléphone), l'ellipse devient étroite et haute :
-        // les étiquettes se rangent à gauche et à droite.
-        const rx = Math.max(56, l / 2 - (compact ? 120 : 180));
-        const ry = Math.max(90, h / 2 - (compact ? 104 : 118));
+        const cy = h - (compact ? 76 : 88);                // au-dessus de la légende
+        // Rayons horizontal (Rx) et vertical (Ry) : un demi-cercle sur une
+        // fenêtre large ; sur téléphone (étroit et haut), l'éventail s'étire
+        // en hauteur pour occuper la place
+        const largeur = Math.max(110, l / 2 - (compact ? 34 : 80));
+        const hauteur = Math.max(110, cy - (compact ? 74 : 84));
+        const Rx = compact ? largeur : Math.min(largeur, hauteur);
+        const Ry = compact ? Math.min(hauteur, largeur * 2.3) : Rx;
+        const anneaux = [0.36, 0.67, 0.95];
+        const [k1, k2, k3] = anneaux;
 
-        const ECART = 0.7;   // espace entre deux domaines, en « places » de compétence
-        const total = liste.length + categories.length * ECART;
-        const pas = (Math.PI * 2) / total;
-        // Le premier domaine est centré en haut de l'ellipse
-        const premier = liste.filter((c) => c.categorie === categories[0].id).length;
-        let angle = -Math.PI / 2 - ((premier - 1) * pas) / 2;
+        // Anneaux décoratifs
+        calqueAnneaux.innerHTML = anneaux.map((k) => {
+          const rx = (Rx * k).toFixed(1), ry = (Ry * k).toFixed(1);
+          return `<path d="M${(cx - Rx * k).toFixed(1)} ${cy.toFixed(1)}A${rx} ${ry} 0 0 1 ${(cx + Rx * k).toFixed(1)} ${cy.toFixed(1)}"/>`;
+        }).join("");
+
+        const ECART = 1;     // espace entre deux branches, en « places » de compétence
+        const MARGE = 0.14;  // les branches ne descendent pas jusqu'à l'horizontale
+        const total = liste.length + ECART * (branches.length - 1);
+        const pas = (Math.PI - 2 * MARGE) / total;
+        let angle = Math.PI - MARGE;                       // on part de la gauche
 
         noeuds.get("centre").x = cx;
         noeuds.get("centre").y = cy;
 
-        categories.forEach((cat) => {
-          const membres = liste.filter((c) => c.categorie === cat.id);
-          const angles = membres.map((c, i) => angle + i * pas);
-          membres.forEach((c, i) => placer(noeuds.get(c.id), cx, cy, rx, ry, angles[i]));
+        branches.forEach((cat) => {
+          const membres = ordreBranche[cat.id];
+          const angles = membres.map((c, i) => angle - pas / 2 - i * pas);
+          membres.forEach((c, i) => {
+            const n = noeuds.get(c.id);
+            const k = n.exterieur ? k3 : k2;
+            placer(n, cx, cy, Rx * k, Ry * k, angles[i]);
+          });
           const moyen = angles.reduce((s, a) => s + a, 0) / angles.length;
-          placer(noeuds.get(`cat-${cat.id}`), cx, cy, rx * 0.5, ry * 0.5, moyen);
-          angle += (membres.length - 1) * pas + pas * (1 + ECART);
+          placer(noeuds.get(`cat-${cat.id}`), cx, cy, Rx * k1, Ry * k1, moyen);
+          angle -= pas * (membres.length + ECART);
         });
 
         dessiner();
       }
 
-      /**
-       * Place un nœud sur une ellipse et oriente son étiquette vers
-       * l'extérieur. Les étiquettes vont sur le CÔTÉ dès que le point
-       * s'écarte un peu de l'axe vertical : empilées les unes sous les
-       * autres, elles ne se chevauchent pas, même quand le graphe est
-       * étroit (panneau de détail ouvert). Seuls les points tout en haut
-       * ou tout en bas ont leur étiquette au-dessus / en dessous.
-       */
+      /** Place un nœud sur un anneau (angle en radians, 0 = à droite). */
       function placer(n, cx, cy, rx, ry, a) {
         n.x = cx + rx * Math.cos(a);
-        n.y = cy + ry * Math.sin(a);
-        const s = Math.sin(a);
-        const c = Math.cos(a);
-        n.el.dataset.side = Math.abs(c) > 0.3 ? (c > 0 ? "right" : "left") : (s < 0 ? "top" : "bottom");
+        n.y = cy - ry * Math.sin(a);
+        n.el.dataset.side = "bottom";      // nom sous le point, sous les crans
       }
 
       /** Applique les positions aux nœuds (transform) et aux lignes. */
@@ -271,14 +310,15 @@
         racine.classList.toggle("has-focus", Boolean(c) || Boolean(domaine));
         noeuds.forEach((n) => {
           const dansDomaine = domaine && (n.competence?.categorie === domaine || n.id === `cat-${domaine}`);
-          const actif = c && (n.id === c.id || n.id === `cat-${c.categorie}` || n.id === "centre");
+          const actif = c && (n.id === c.id || n.id === `cat-${c.categorie}` || n.id === "centre" || n.id === parentDe[c.id]);
           n.el.classList.toggle("is-focus", Boolean(actif) || Boolean(!c && dansDomaine));
           n.el.classList.toggle("is-near", proches.includes(n.id));
           n.el.classList.toggle("is-selected", n.id === selection);
         });
         // Lignes du chemin centre → domaine → compétence
         liens.forEach(({ de, vers, el }) => {
-          const surChemin = c && (vers === c.id || (de === "centre" && vers === `cat-${c.categorie}`));
+          // Chemin racine → domaine → (compétence intérieure) → compétence
+          const surChemin = c && (vers === c.id || vers === parentDe[c.id] || (de === "centre" && vers === `cat-${c.categorie}`));
           const dansDomaine = !c && domaine && (vers === `cat-${domaine}` || noeuds.get(vers).competence?.categorie === domaine);
           el.classList.toggle("is-on", Boolean(surChemin || dansDomaine));
           el.style.setProperty("--c", surChemin ? c.couleur : "");
@@ -295,16 +335,16 @@
         dessinerExtras();
       }
 
-      /** Courbe de Bézier entre deux compétences, tirée vers le centre. */
+      /** Courbe de Bézier entre deux compétences, tirée vers la racine. */
       function dessinerExtras() {
         const centre = noeuds.get("centre");
         extras.forEach(({ de, vers, el }) => {
           const a = noeuds.get(de);
           const b = noeuds.get(vers);
           const ax = a.x + a.dx, ay = a.y + a.dy, bx = b.x + b.dx, by = b.y + b.dy;
-          // Point de contrôle : milieu du segment, rapproché du centre
-          const mx = (ax + bx) / 2 + (centre.x - (ax + bx) / 2) * 0.55;
-          const my = (ay + by) / 2 + (centre.y - (ay + by) / 2) * 0.55;
+          // Point de contrôle : milieu du segment, rapproché de la racine
+          const mx = (ax + bx) / 2 + (centre.x - (ax + bx) / 2) * 0.4;
+          const my = (ay + by) / 2 + (centre.y - (ay + by) / 2) * 0.4;
           el.setAttribute("d", `M${ax.toFixed(1)} ${ay.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}`);
         });
       }
@@ -561,7 +601,7 @@
       observateur.observe(scene);
 
       /* ---------------------------------------------------------------
-         8. APPARITION : les points jaillissent du centre
+         8. APPARITION : les points jaillissent de la racine
          --------------------------------------------------------------- */
       disposer();
       if (!OS.reduceMotion) {
