@@ -83,12 +83,13 @@ window.PORTFOLIO = {
         "Je me forme en continu à travers mes projets personnels : bots Python, serveur cloud sous Docker, applications web. En ce moment, je me forme à <strong>Claude Code</strong> et à la <strong>création d'agents IA</strong>."
       ],
       // Uniquement des FAITS vérifiables (pas de qualités du type « rigoureux »).
-      // Penser à mettre à jour « 14 réalisations » si un document est ajouté.
+      // Penser à mettre à jour « 15 réalisations » si un document est ajouté.
+      // court → étiquette reprise sur l'illustration de la slide.
       atouts: [
-        { icone: "globe",     titre: "Anglais B2",           texte: "À l'aise à l'écrit comme à l'oral" },
-        { icone: "server",    titre: "15+ postes déployés",  texte: "Windows 10/11, en stage à la mairie de Caluire" },
-        { icone: "folder",    titre: "14 réalisations",      texte: "Projets et TP : voir l'appli Réalisations" },
-        { icone: "briefcase", titre: "Achat-revente en ligne", texte: "Activité personnelle sur Vinted" }
+        { icone: "sparkles",  titre: "Agents IA & Claude Code", court: "Agents IA",       texte: "Outils et automatisations créés avec l'IA" },
+        { icone: "briefcase", titre: "Support N1 chez TDI",     court: "Support N1",      texte: "Tickets clients : logs, SQL, API SOAP" },
+        { icone: "rocket",    titre: "Dripr, mon SaaS",         court: "Dripr",           texte: "Conçu et mis en ligne : Next.js, Stripe" },
+        { icone: "folder",    titre: "15 réalisations",         court: "15 réalisations", texte: "Projets et TP : voir l'appli Réalisations" }
       ]
     },
     {
@@ -249,10 +250,11 @@ window.PORTFOLIO = {
           "Rendre une interface interactive en JavaScript (DOM, événements)",
           "Intégrer des médias : images, vidéos en iframe, polices Google Fonts",
           "Afficher une carte interactive avec Leaflet.js et OpenStreetMap",
-          "Générer des pages côté serveur avec des templates Jinja2"
+          "Générer des pages côté serveur avec des templates Jinja2",
+          "Développer et mettre en ligne une application Next.js sur Vercel, avec paiement Stripe"
         ],
-        outils: ["HTML5", "CSS3", "JavaScript", "Leaflet.js", "Jinja2", "VS Code"],
-        projets: ["oscar-os", "jardin-lego-3d", "quartiers-lyon", "site-voitures", "plateforme-interactive"]
+        outils: ["HTML5", "CSS3", "JavaScript", "Next.js", "Vercel", "Stripe", "Leaflet.js", "Jinja2", "VS Code"],
+        projets: ["dripr", "oscar-os", "jardin-lego-3d", "quartiers-lyon", "site-voitures", "plateforme-interactive"]
       },
       {
         id: "git",
@@ -418,7 +420,7 @@ window.PORTFOLIO = {
           "Croiser des données réelles : prix au m², transports, espaces verts"
         ],
         outils: ["Word", "PowerPoint", "Excel", "Power BI"],
-        projets: ["quartiers-lyon", "bots-discord"]
+        projets: ["quartiers-lyon", "bots-discord", "dripr"]
       },
       {
         id: "ia",
@@ -797,6 +799,71 @@ window.PORTFOLIO = {
     /* ----- TP du BTS SIO (section « Scolaire · BTS SIO ») -----
        cursus: "bts" → rangés à part des projets de lycée.
        sujet  → lien vers l'énoncé du TP (affiché à la place du code source). */
+    {
+      id: "dripr",
+      fichier: "Dripr_Revente_Vinted.md",
+      titre: "Dripr : savoir quoi acheter pour revendre sur Vinted",
+      type: "scolaire",
+      cursus: "bts",
+      contexte: "Projet · BTS SIO",
+      emplacement: "dripr.cloud",
+      couleur: "#9b3fd9",
+      technos: ["Next.js", "HTML / CSS / JavaScript", "Vercel", "Stripe", "Google Trends", "Connexion Google"],
+      lien: null,
+      demo: "https://dripr.cloud",
+      resume: "Un service en ligne (SaaS) pour les revendeurs Vinted : chaque jour, une liste de vêtements de seconde main à acheter maintenant, avant que la demande monte, avec la marge possible et la raison de l'achat.",
+      sections: [
+        { titre: "Le problème", blocs: [
+          { type: "p", texte: "Les revendeurs Vinted achètent souvent au hasard. Deux pièges reviennent : la « fausse bonne affaire », un lot acheté à petit prix qui reste en stock pendant des mois et dont on baisse le prix encore et encore ; et « la bonne pièce, trop tard », mise en vente après le pic de demande, quand les acheteurs ont déjà trouvé ailleurs. Dans les deux cas, l'argent dort dans le stock au lieu de servir à acheter ce qui se vend." }
+        ]},
+        { titre: "La solution en 3 étapes", blocs: [
+          { type: "liste", items: [
+            "Dire ce que l'on vend : vestes, sport vintage, maille, chaussures, manteaux, Y2K…",
+            "Recevoir sa liste du jour : les pièces qui se vendent le mieux en ce moment et celles qui vont monter, repérées grâce aux tendances de ventes Vinted et à Google Trends, croisées avec la saison. Pour chaque pièce : prix d'achat, prix de revente, marge possible et raison de l'acheter maintenant.",
+            "Acheter avant le pic : quelques semaines avant que la demande monte, quand les prix sont encore bas."
+          ]},
+          { type: "note", texte: "Dripr n'est pas un bot : il ne touche jamais au compte Vinted de l'utilisateur. Il donne une liste, et c'est l'utilisateur qui achète et publie, sur Vinted ou ailleurs (Leboncoin, eBay, Depop). Les marges affichées sont des estimations, sans garantie de vente." }
+        ]},
+        { titre: "Offre et modèle économique", blocs: [
+          { type: "tableau", entetes: ["Forfait", "Prix", "Contenu"], lignes: [
+            ["Gratuit", "0 €", "Aperçu de la liste du jour : 3 pièces à débloquer par semaine, avec la marge possible"],
+            ["Essentiel", "12 €/mois ou 120 €/an", "Toute la liste chaque matin, la raison d'acheter chaque pièce, un filtre par marques, tailles et budget, les nouvelles pièces 2 h après leur découverte"],
+            ["Pro", "29 €/mois ou 290 €/an", "Tout Essentiel, les nouvelles pièces sans attendre, les 3 meilleures marges du jour, le suivi des achats, ventes et bénéfices (import Gmail), le meilleur moment pour vendre chaque pièce"]
+          ]},
+          { type: "p", texte: "Les forfaits payants s'essaient 5 jours gratuitement et se résilient à tout moment ; l'abonnement annuel offre 2 mois." }
+        ]},
+        { titre: "Architecture technique", blocs: [
+          { type: "tableau", entetes: ["Brique", "Rôle"], lignes: [
+            ["Site vitrine (dripr.cloud)", "Pages en HTML, CSS et JavaScript, légères et rapides à charger, avec un formulaire d'inscription"],
+            ["Application (app.dripr.cloud)", "Next.js : la liste du jour, les filtres et le suivi, derrière une connexion"],
+            ["Vercel", "Hébergement des deux sites et déploiement continu, sur un nom de domaine personnalisé"],
+            ["Connexion sans mot de passe", "Avec un compte Google, ou par un lien de connexion reçu par e-mail"],
+            ["Stripe", "Paiement sécurisé des abonnements mensuels et annuels"],
+            ["Données de tendances", "Ventes Vinted et Google Trends, croisées avec la saison, pour repérer la demande qui monte"]
+          ]}
+        ]},
+        { titre: "Contenus et référencement", blocs: [
+          { type: "p", texte: "Pour attirer des visiteurs depuis les moteurs de recherche, le site propose des guides pratiques et une foire aux questions qui répondent aux recherches des revendeurs :" },
+          { type: "liste", items: [
+            "Que vendre ce mois-ci, et quoi acheter maintenant pour la saison suivante",
+            "Où acheter pour revendre : vide-greniers, friperies, lots ou Vinted",
+            "Calculer sa marge, avec tous les frais, sur un exemple chiffré",
+            "L'achat-revente est-il légal, et comment déclarer ses ventes aux impôts"
+          ]}
+        ]},
+        { titre: "Compétences mobilisées", blocs: [
+          { type: "liste", items: [
+            "Conception d'un produit de A à Z : problème, cible, offre et tarifs",
+            "Développement web : site vitrine et application Next.js",
+            "Authentification sans mot de passe (Google, lien par e-mail)",
+            "Paiement en ligne et gestion d'abonnements avec Stripe",
+            "Exploitation de données de tendances (Vinted, Google Trends)",
+            "Déploiement, hébergement et nom de domaine avec Vercel",
+            "Rédaction de contenus et référencement (SEO)"
+          ]}
+        ]}
+      ]
+    },
     {
       id: "tp-scanner-rust",
       fichier: "TP_Scanner_Reseau_Rust.md",

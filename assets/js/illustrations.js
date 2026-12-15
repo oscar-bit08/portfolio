@@ -15,6 +15,8 @@
   "use strict";
   const OS = window.OS;
   const P = window.PORTFOLIO.profil;
+  // Atouts de la slide « Profil » (repris sur son illustration)
+  const ATOUTS = (window.PORTFOLIO.slides.find((s) => s.id === "profil") || {}).atouts || [];
 
   // Identifiant unique pour les dégradés SVG (évite les conflits d'id)
   let n = 0;
@@ -107,10 +109,11 @@
           <div class="id-card__bars"><i style="--w:86%"></i><i style="--w:62%"></i><i style="--w:74%"></i></div>
           <div class="id-card__foot">${OS.icon("mapPin", { taille: 13 })} ${OS.esc(P.region)}</div>
         </div>
-        ${pastille("globe", "Anglais B2", 0, 12, 0)}
-        ${pastille("server", "15+ postes", 66, 4, .9)}
-        ${pastille("folder", "14 réalisations", 58, 94, 1.6)}
-        ${pastille("briefcase", "Revente Vinted", 2, 94, .4, true)}
+        ${/* Les 4 pastilles reprennent les atouts de la slide (data.js) */ ""}
+        ${ATOUTS[0] ? pastille(ATOUTS[0].icone, ATOUTS[0].court, 0, 12, 0) : ""}
+        ${ATOUTS[1] ? pastille(ATOUTS[1].icone, ATOUTS[1].court, 66, 4, .9) : ""}
+        ${ATOUTS[3] ? pastille(ATOUTS[3].icone, ATOUTS[3].court, 58, 94, 1.6) : ""}
+        ${ATOUTS[2] ? pastille(ATOUTS[2].icone, ATOUTS[2].court, 2, 94, .4, true) : ""}
       </div>`;
     },
 
