@@ -297,64 +297,118 @@
 .oobe-cards { display: grid; gap: 10px; margin-top: 18px; }
 .oobe-card__icon { background: linear-gradient(145deg, rgba(251, 146, 60, .6), rgba(234, 88, 12, .35)); }
 
-/* Liste sélectionnable (reprend la liste « Pays ou région » de Windows) */
-.oobe-list {
-  margin-top: 14px;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, .1);
-  background: rgba(255, 255, 255, .03);
-}
-.oobe-list__item {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  padding: 11px 16px;
-  border: 0;
-  border-bottom: 1px solid rgba(255, 255, 255, .06);
-  background: transparent;
-  text-align: left;
-  transition: background .2s;
-}
-.oobe-list__item:last-child { border-bottom: 0; }
-.oobe-list__item:hover { background: rgba(255, 255, 255, .06); }
-.oobe-list__main { flex: 1; min-width: 0; }
-.oobe-list__main strong { display: block; font-size: 14.5px; font-weight: 600; }
-.oobe-list__main span { display: block; font-size: 12.5px; color: var(--text-muted); }
-.oobe-list__date { font-size: 12px; color: var(--text-faint); white-space: nowrap; }
-/* Élément sélectionné : le bandeau bleu de Windows */
-.oobe-list__item.is-selected {
-  background: linear-gradient(180deg, #1683f0, #0063c9);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3);
-}
-.oobe-list__item.is-selected span { color: rgba(255, 255, 255, .85); }
-
-/* Détail de l'élément sélectionné */
-.oobe-detail {
-  margin-top: 12px;
-  padding: 12px 16px 12px 14px;
+/* Parcours (formation, expériences) : cartes de verre, comme les atouts
+   du profil, reliées par un petit trait. La carte ouverte s'éclaire et se
+   déplie sur place pour montrer le détail. */
+.parcours { display: grid; gap: 8px; margin-top: 14px; }
+.parcours__item {
+  position: relative;
   border-radius: var(--radius-md);
   background: rgba(255, 255, 255, .05);
-  border-left: 3px solid var(--accent);
+  border: 1px solid rgba(255, 255, 255, .09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07);
+  transition: background .25s, border-color .25s, box-shadow .25s;
+  animation: monter .5s var(--ease-out) both;
+  animation-delay: calc(.15s + var(--k) * .08s);
 }
-.oobe-detail li {
-  position: relative;
-  padding-left: 16px;
-  font-size: 13.5px;
-  color: var(--text-muted);
-  line-height: 1.55;
+.parcours__item:hover { background: rgba(255, 255, 255, .08); }
+.parcours__item.is-open {
+  background: rgba(255, 255, 255, .1);
+  border-color: rgba(76, 194, 255, .45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 12px 30px rgba(0, 16, 50, .28);
 }
-.oobe-detail li + li { margin-top: 5px; }
-.oobe-detail li::before {
+/* Trait qui relie l'icône d'une carte à celle de la suivante */
+.parcours__item:not(:last-child)::after {
   content: "";
   position: absolute;
-  left: 2px;
+  left: 29px;
+  top: 100%;
+  width: 2px;
+  height: 9px;
+  border-radius: 1px;
+  background: rgba(76, 194, 255, .35);
+}
+
+.parcours__tete {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.parcours__tete:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.parcours__icone {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  color: rgba(255, 255, 255, .8);
+  background: rgba(255, 255, 255, .1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
+  transition: background .25s, color .25s;
+}
+.parcours__item.is-open .parcours__icone {
+  color: #fff;
+  background: linear-gradient(145deg, rgba(76, 194, 255, .6), rgba(10, 132, 255, .4));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.parcours__main { flex: 1; min-width: 0; }
+.parcours__main strong { display: block; font-size: 14.5px; font-weight: 600; }
+.parcours__main span { display: block; font-size: 12.5px; color: var(--text-muted); }
+.parcours__date { font-size: 12px; color: var(--text-faint); white-space: nowrap; }
+.parcours__item.is-open .parcours__date { color: var(--text-muted); }
+.parcours__chevron { display: grid; color: var(--text-faint); transition: transform .3s var(--ease-out); }
+.parcours__item.is-open .parcours__chevron { transform: rotate(180deg); }
+
+/* Détail : se déplie en douceur (hauteur 0 → hauteur du contenu) */
+.parcours__corps {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .35s var(--ease-out);
+}
+.parcours__item.is-open .parcours__corps { grid-template-rows: 1fr; }
+.parcours__corps ul {
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 16px 0 58px;
+  opacity: 0;
+  transition: opacity .25s;
+}
+.parcours__item.is-open .parcours__corps ul { opacity: 1; transition-delay: .08s; }
+.parcours__corps li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+.parcours__corps li + li { margin-top: 5px; }
+.parcours__corps li:last-child { margin-bottom: 12px; }
+.parcours__corps li::before {
+  content: "";
+  position: absolute;
+  left: 0;
   top: .62em;
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background: var(--accent);
+}
+@media (max-width: 520px) {
+  .parcours__tete { flex-wrap: wrap; row-gap: 2px; }
+  .parcours__date { order: 3; width: 100%; padding-left: 46px; }
+  .parcours__corps ul { padding-left: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .parcours__corps, .parcours__corps ul, .parcours__chevron { transition: none; }
 }
 
 /* ---------------------------------------------------------------------

@@ -49,7 +49,7 @@
             <h2 class="contacts__name">${OS.esc(P.prenom)} ${OS.esc(P.nom)}</h2>
             <p class="contacts__role">${OS.esc(P.titre)} · ${OS.esc(P.specialite)}</p>
             <p class="contacts__loc">${OS.icon("mapPin", { taille: 14 })} ${OS.esc(P.region)}</p>
-            <span class="status-pill"><i></i>${OS.esc(P.disponibilite)}</span>
+            <p class="contacts__statut">${OS.esc(P.disponibilite)}</p>
           </header>
 
           <p class="contacts__label">Me contacter</p>

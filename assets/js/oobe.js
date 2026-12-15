@@ -79,20 +79,27 @@
         </div>`).join("")}</div>`;
     }
 
-    // Liste sélectionnable façon « Est-ce le bon pays ou la bonne région ? »
+    // Parcours : cartes de verre reliées par une ligne, qui se déplient
+    // sur place pour montrer le détail (une seule ouverte à la fois)
     if (s.liste) {
       html += `
-        <div class="oobe-list" role="listbox" aria-label="${OS.esc(s.titre)}">
+        <div class="parcours">
           ${s.liste.map((item, k) => `
-            <button class="oobe-list__item ${k === 0 ? "is-selected" : ""}" type="button" role="option" aria-selected="${k === 0}" data-index="${k}">
-              <span class="oobe-list__main">
-                <strong>${OS.esc(item.titre)}</strong>
-                <span>${OS.esc(item.sousTitre)}</span>
-              </span>
-              <span class="oobe-list__date">${OS.esc(item.periode)}</span>
-            </button>`).join("")}
-        </div>
-        <div class="oobe-detail" aria-live="polite"></div>`;
+            <div class="parcours__item ${k === 0 ? "is-open" : ""}" style="--k:${k}">
+              <button class="parcours__tete" type="button" aria-expanded="${k === 0}" aria-controls="parcours-${i}-${k}" data-index="${k}">
+                <span class="parcours__icone">${OS.icon(item.icone || "folder", { taille: 17 })}</span>
+                <span class="parcours__main">
+                  <strong>${OS.esc(item.titre)}</strong>
+                  <span>${OS.esc(item.sousTitre)}</span>
+                </span>
+                <span class="parcours__date">${OS.esc(item.periode)}</span>
+                <span class="parcours__chevron">${OS.icon("chevronDown", { taille: 16 })}</span>
+              </button>
+              <div class="parcours__corps" id="parcours-${i}-${k}">
+                <ul>${item.details.map((d) => `<li>${OS.esc(d)}</li>`).join("")}</ul>
+              </div>
+            </div>`).join("")}
+        </div>`;
     }
 
     // Cartes empilées (projet professionnel)
@@ -106,13 +113,13 @@
     return html;
   }
 
-  /** Affiche le détail de l'élément sélectionné dans une liste. */
-  function afficherDetail(s, k) {
-    const zone = el.slide.querySelector(".oobe-detail");
-    if (!zone) return;
-    const item = s.liste[k];
-    zone.innerHTML = `<ul>${item.details.map((d) => `<li>${OS.esc(d)}</li>`).join("")}</ul>`;
-    if (!OS.reduceMotion) zone.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "ease-out" });
+  /** Ouvre une carte du parcours et referme les autres. */
+  function ouvrirEtape(bouton) {
+    el.slide.querySelectorAll(".parcours__tete").forEach((b) => {
+      const ouverte = b === bouton;
+      b.setAttribute("aria-expanded", String(ouverte));
+      b.parentElement.classList.toggle("is-open", ouverte);
+    });
   }
 
   /* ---------- Rendu d'une slide ---------- */
@@ -131,17 +138,10 @@
     el.slide.innerHTML = htmlSlide(s, index);
     el.slide.scrollTop = 0;
 
-    // Listes : sélection au clic (et détail du premier élément par défaut)
+    // Parcours : la première carte est ouverte ; un clic ouvre une autre
     if (s.liste) {
-      afficherDetail(s, 0);
-      el.slide.querySelectorAll(".oobe-list__item").forEach((bouton) => {
-        bouton.addEventListener("click", () => {
-          el.slide.querySelectorAll(".oobe-list__item").forEach((b) => {
-            b.classList.toggle("is-selected", b === bouton);
-            b.setAttribute("aria-selected", String(b === bouton));
-          });
-          afficherDetail(s, Number(bouton.dataset.index));
-        });
+      el.slide.querySelectorAll(".parcours__tete").forEach((bouton) => {
+        bouton.addEventListener("click", () => ouvrirEtape(bouton));
       });
     }
 

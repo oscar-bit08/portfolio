@@ -3,7 +3,7 @@
    =====================================================================
    Plein écran noir, comme une mise à jour Windows.
      1. L'écran et ses phases (démarrage, chargement, puis contenu)
-     1 bis. Le fond : voiles de couleur et éclats
+     1 bis. Le fond : voiles de couleur
      2. Le cercle de points de Windows
      2 bis. La sphère de chargement (transition)
      3. Le tube d'eau (à gauche)
@@ -71,10 +71,10 @@
 .maj-ecran.is-redemarrage :is(.maj-tube, .maj-haut, .maj-defile) { opacity: 0; visibility: hidden; transition-delay: 0s; }
 
 /* ---------------------------------------------------------------------
-   1 bis. LE FOND : VOILES DE COULEUR ET ÉCLATS
+   1 bis. LE FOND : VOILES DE COULEUR
    ---------------------------------------------------------------------
-   Inspiré des dégradés « soyeux » sur fond noir : un voile bleu-indigo,
-   une bande orange-rouge et une touche violette, très flous et très peu
+   Inspiré des dégradés « soyeux » sur fond noir, en bleu et violet : un
+   voile bleu-indigo, une bande bleu-violet et une touche violette, flous et peu
    opaques. Ils glissent et tournent avec le défilement (--niveau, via la
    propriété translate/rotate) et respirent lentement (transform).
    --------------------------------------------------------------------- */
@@ -113,7 +113,7 @@
   left: -20vw;
   width: 120vmax;
   height: 20vmax;
-  background: linear-gradient(90deg, transparent, rgba(255, 106, 38, .7) 38%, rgba(232, 40, 82, .55) 62%, transparent);
+  background: linear-gradient(90deg, transparent, rgba(79, 110, 255, .7) 36%, rgba(168, 85, 247, .6) 64%, transparent);
   opacity: .24;
   rotate: calc(-24deg + var(--niveau) * 10deg);
   translate: 0 calc(var(--niveau) * -55vh);
@@ -135,18 +135,7 @@
   50% { transform: scale(1.12) translateY(-2%); }
 }
 
-/* Éclats : petites étoiles qui scintillent de temps en temps */
-.maj-eclat {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: 14px;
-  height: 14px;
-  background: #fff;
-  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
-  opacity: 0;
-  animation: maj-scintille 6s ease-in-out var(--d) infinite;
-}
+/* Scintillement (éclat au sommet du prisme) */
 @keyframes maj-scintille {
   0%, 70%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); }
   80% { opacity: .75; transform: scale(1) rotate(45deg); }
@@ -376,7 +365,7 @@
 .maj-tube__verre {
   position: relative;
   flex: 1;
-  width: 22px;
+  width: 10px;
   border-radius: 999px;
   overflow: hidden;
   background:
@@ -389,11 +378,11 @@
 .maj-tube__verre::after {
   content: "";
   position: absolute;
-  top: 10px;
-  bottom: 10px;
-  left: 4px;
-  width: 3px;
-  border-radius: 3px;
+  top: 8px;
+  bottom: 8px;
+  left: 2px;
+  width: 2px;
+  border-radius: 2px;
   background: linear-gradient(rgba(255, 255, 255, .35), rgba(255, 255, 255, .05));
   z-index: 3;
   pointer-events: none;
@@ -692,7 +681,13 @@
   border-radius: 14px;
   background: #0e0e0e;
   transform: translateX(calc(var(--t) * 16px));
+  /* Apparition un par un (translate s'ajoute au décalage en escalier) */
+  opacity: 0;
+  translate: 28px 0;
+  transition: opacity .5s ease, translate .6s var(--ease-out);
+  transition-delay: calc(.45s + var(--t) * .38s);
 }
+.is-vue .maj-ticket { opacity: 1; translate: 0 0; }
 .maj-ticket__num { font: 500 12px var(--font-mono); color: rgba(255, 255, 255, .4); }
 .maj-ticket strong { font-size: 14.5px; font-weight: 500; }
 .maj-ticket__statut {
@@ -732,6 +727,14 @@
   font: 12.5px/1.6 var(--font-mono);
   color: rgba(255, 255, 255, .78);
 }
+/* Apparition ligne par ligne, comme un journal qui s'écrit */
+.maj-logs__corps > span {
+  opacity: 0;
+  translate: -6px 0;
+  transition: opacity .35s ease, translate .35s var(--ease-out);
+  transition-delay: calc(.5s + var(--l) * .55s);
+}
+.is-vue .maj-logs__corps > span { opacity: 1; translate: 0 0; }
 .maj-logs__h { color: rgba(255, 255, 255, .35); }
 .maj-logs__a { color: rgba(255, 255, 255, .55); }
 .maj-logs__n { color: #7dd3fc; }
@@ -794,6 +797,54 @@
   width: 22px;
   height: 1px;
   background: rgba(255, 255, 255, .3);
+}
+/* Apparition : moi, puis les traits, puis les équipes une par une */
+.maj-equipes { position: relative; }
+.maj-equipes__moi { opacity: 0; scale: .9; transition: opacity .4s ease .3s, scale .5s var(--ease-out) .3s; }
+.maj-equipes__moi::after { transform-origin: left; transform: scaleX(0); transition: transform .3s ease .55s; }
+.maj-equipes ul::before { transform-origin: top; transform: scaleY(0); transition: transform .6s ease .7s; }
+.maj-equipes li {
+  opacity: 0;
+  translate: 18px 0;
+  transition: opacity .4s ease, translate .5s var(--ease-out), border-color .35s, box-shadow .35s;
+  transition-delay: calc(.85s + var(--e) * .42s), calc(.85s + var(--e) * .42s), 0s, 0s;
+}
+.maj-equipes li::before { transform-origin: left; transform: scaleX(0); transition: transform .25s ease calc(.75s + var(--e) * .42s); }
+.is-vue .maj-equipes__moi { opacity: 1; scale: 1; }
+.is-vue .maj-equipes__moi::after { transform: none; }
+.is-vue .maj-equipes ul::before { transform: none; }
+.is-vue .maj-equipes li { opacity: 1; translate: 0 0; }
+.is-vue .maj-equipes li::before { transform: none; }
+/* « Moi » envoie un ticket : petite impulsion */
+.maj-equipes__moi.is-envoi { animation: maj-envoi .45s ease-out; }
+@keyframes maj-envoi { 40% { box-shadow: 0 0 0 4px rgba(129, 140, 248, .25), 0 0 22px rgba(99, 102, 241, .35); } }
+/* L'équipe reçoit le ticket : son cadre s'éclaire un instant */
+.maj-equipes li.is-recu { animation: maj-recu .9s ease-out; }
+@keyframes maj-recu {
+  15% { border-color: rgba(167, 139, 250, .8); box-shadow: 0 0 0 1px rgba(129, 140, 248, .35), 0 0 26px rgba(99, 102, 241, .3); }
+}
+/* Les tickets en vol : petites étiquettes bleu-violet lumineuses */
+.maj-equipes__vols { position: absolute; inset: 0; pointer-events: none; }
+.maj-equipes__vols i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 16px;
+  height: 11px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #60a5fa, #a855f7);
+  box-shadow: 0 0 12px rgba(129, 140, 248, .8), inset 0 1px 0 rgba(255, 255, 255, .5);
+  will-change: transform;
+}
+.maj-equipes__vols i::after {            /* deux lignes de texte du ticket */
+  content: "";
+  position: absolute;
+  left: 3px;
+  right: 5px;
+  top: 3px;
+  height: 1.5px;
+  background: rgba(255, 255, 255, .8);
+  box-shadow: 0 3px 0 rgba(255, 255, 255, .55);
 }
 .maj-equipes strong { display: block; font-size: 14px; font-weight: 600; }
 .maj-equipes span { display: block; font-size: 12px; color: rgba(255, 255, 255, .5); }
@@ -859,8 +910,8 @@
 @media (max-width: 760px) {
   .maj-ecran { --haut-h: 56px; }
   .maj-tube { left: 10px; width: 26px; bottom: 18px; }
-  .maj-tube__verre { width: 12px; }
-  .maj-tube__verre::after { left: 2px; width: 2px; }
+  .maj-tube__verre { width: 7px; }
+  .maj-tube__verre::after { left: 1.5px; width: 1.5px; }
   .maj-tube__pct { font-size: 10px; }
   .maj-haut { padding: 0 12px 0 14px; }
   .maj-quitter span { display: none; }
@@ -892,7 +943,9 @@
   .maj-defile { transform: none; }
   .maj-defile { scroll-behavior: auto; }
   .maj-etape__visuel, .maj-etape__texte, .maj-intro > *, .maj-fin > * { opacity: 1; transform: none; transition: none; }
-  .maj-voile, .maj-eclat, .maj-prisme *, .maj-prisme__eclat path { animation: none; }
+  .maj-voile, .maj-prisme *, .maj-prisme__eclat path { animation: none; }
+  .maj-ticket, .maj-logs__corps > span, .maj-equipes__moi, .maj-equipes li { opacity: 1; translate: none; scale: none; transition: none; }
+  .maj-equipes__moi::after, .maj-equipes ul::before, .maj-equipes li::before { transform: none; transition: none; }
   .maj-voile { translate: none; rotate: none; }
   .maj-voile--soie { rotate: -24deg; }
   .maj-photo::after { display: none; }

@@ -172,6 +172,65 @@
       <text x="319" y="162" text-anchor="middle">Base de données</text>
     </svg>`;
 
+  /* ----- Escalade : les tickets partent de « Moi · N1 » vers les équipes -----
+     Chaque ticket suit les traits du schéma (à droite, puis le long du trait
+     vertical, puis vers l'équipe). Le premier passage sert chaque équipe dans
+     l'ordre, au moment où elle apparaît ; ensuite, un ticket part toutes les
+     1,5 s vers une équipe au hasard, tant que le schéma est à l'écran.
+     Seul transform est animé (Web Animations). */
+  function distribuer(fig) {
+    if (OS.reduceMotion) return;
+    const moi = fig.querySelector(".maj-equipes__moi");
+    const liste = fig.querySelector("ul");
+    const equipes = [...fig.querySelectorAll("li")];
+    const vols = fig.querySelector(".maj-equipes__vols");
+    let visible = true;
+    let n = 0;
+
+    // Ne tourne que lorsque le schéma est visible
+    const vue = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
+    vue.observe(fig);
+
+    function envoyer(li) {
+      const f = fig.getBoundingClientRect();
+      const m = moi.getBoundingClientRect();
+      const u = liste.getBoundingClientRect();
+      const c = li.getBoundingClientRect();
+      const ligneX = u.left - f.left;                    // trait vertical commun
+      const empile = m.right > u.left;                   // petit écran : moi au-dessus
+      const depart = empile ? [ligneX, m.bottom - f.top] : [m.right - f.left, m.top + m.height / 2 - f.top];
+      const arrivee = [c.left - f.left, c.top + c.height / 2 - f.top];
+      const points = [depart, [ligneX, depart[1]], [ligneX, arrivee[1]], arrivee];
+      // Vitesse constante : chaque segment dure selon sa longueur
+      const long = points.slice(1).map((p, k) => Math.hypot(p[0] - points[k][0], p[1] - points[k][1]));
+      const total = long.reduce((a, b) => a + b, 0) || 1;
+      let cumul = 0;
+      const images = points.map((p, k) => {
+        if (k) cumul += long[k - 1];
+        return { transform: `translate(${p[0]}px, ${p[1]}px) translate(-50%, -50%)`, offset: cumul / total };
+      });
+      const ticket = document.createElement("i");
+      vols.append(ticket);
+      moi.classList.remove("is-envoi"); void moi.offsetWidth; moi.classList.add("is-envoi");
+      const anim = ticket.animate(images, { duration: 380 + total * 2.2, easing: "cubic-bezier(.45, 0, .25, 1)" });
+      anim.onfinish = () => {
+        ticket.remove();
+        li.classList.remove("is-recu"); void li.offsetWidth; li.classList.add("is-recu");
+      };
+    }
+
+    function suivant() {
+      if (!fig.isConnected) { vue.disconnect(); return; }     // écran fermé
+      if (visible) {
+        const li = n < equipes.length ? equipes[n] : equipes[Math.floor(Math.random() * equipes.length)];
+        envoyer(li);
+        n++;
+      }
+      setTimeout(suivant, n <= equipes.length ? 420 : 1500);
+    }
+    setTimeout(suivant, 700);
+  }
+
   /** Construit le visuel qui accompagne une étape. */
   function visuel(v) {
     if (!v) return "";
@@ -198,11 +257,11 @@
         return `
           <figure class="maj-logs">
             <div class="maj-logs__barre"><i></i><i></i><i></i><span>logs</span></div>
-            <div class="maj-logs__corps">${v.lignes.map(([h, niveau, appli, msg]) => `
-              <span class="maj-logs__h">${OS.esc(h)}</span>
-              <span class="maj-logs__n" data-niveau="${OS.esc(niveau)}">${OS.esc(niveau)}</span>
-              <span class="maj-logs__a">${OS.esc(appli)}</span>
-              <span>${OS.esc(msg)}</span>`).join("")}</div>
+            <div class="maj-logs__corps">${v.lignes.map(([h, niveau, appli, msg], i) => `
+              <span class="maj-logs__h" style="--l:${i}">${OS.esc(h)}</span>
+              <span class="maj-logs__n" style="--l:${i}" data-niveau="${OS.esc(niveau)}">${OS.esc(niveau)}</span>
+              <span class="maj-logs__a" style="--l:${i}">${OS.esc(appli)}</span>
+              <span class="maj-logs__m" style="--l:${i}">${OS.esc(msg)}</span>`).join("")}</div>
             <figcaption>Extrait d'exemple</figcaption>
           </figure>`;
 
@@ -210,7 +269,8 @@
         return `
           <figure class="maj-equipes">
             <span class="maj-equipes__moi">Moi · N1</span>
-            <ul>${v.items.map((q) => `<li><strong>${OS.esc(q.nom)}</strong><span>${OS.esc(q.detail)}</span></li>`).join("")}</ul>
+            <ul>${v.items.map((q, i) => `<li style="--e:${i}"><strong>${OS.esc(q.nom)}</strong><span>${OS.esc(q.detail)}</span></li>`).join("")}</ul>
+            <span class="maj-equipes__vols" aria-hidden="true"></span>
           </figure>`;
 
       case "prisme":
@@ -279,14 +339,11 @@
       </div>
 
       <!-- Phase 2 : les missions défilent -->
-      <!-- Fond : voiles de couleur très légers qui glissent avec le défilement,
-           et quelques éclats de lumière -->
+      <!-- Fond : voiles de couleur très légers qui glissent avec le défilement -->
       <div class="maj-fond" aria-hidden="true">
         <i class="maj-voile maj-voile--bleu"></i>
         <i class="maj-voile maj-voile--soie"></i>
         <i class="maj-voile maj-voile--violet"></i>
-        ${[[14, 22, 0], [82, 16, 1.7], [68, 74, 3.1], [26, 82, 4.4], [92, 52, 2.3]]
-          .map(([x, y, d]) => `<b class="maj-eclat" style="--x:${x}%;--y:${y}%;--d:${d}s"></b>`).join("")}
       </div>
       <div class="maj-tube" aria-hidden="true">
         <div class="maj-tube__verre">
@@ -415,6 +472,8 @@
         if (en.isIntersecting) {
           en.target.classList.add("is-vue");
           apparition.unobserve(en.target);
+          const equipes = en.target.querySelector(".maj-equipes");
+          if (equipes) distribuer(equipes);
         }
       });
     }, { root: defile, threshold: 0.18 });

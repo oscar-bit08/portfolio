@@ -97,10 +97,11 @@ window.PORTFOLIO = {
       etape: "Formation",
       illustration: "formation",
       titre: "Mon parcours de formation",
-      paragraphes: ["Sélectionnez une ligne pour afficher le détail."],
+      paragraphes: ["Sélectionnez une étape pour afficher le détail."],
       liste: [
         {
           titre: "BTS SIO",
+          icone: "graduation",
           sousTitre: "Services Informatiques aux Organisations · NEXA Lyon",
           periode: "Depuis sept. 2026",
           details: [
@@ -110,6 +111,7 @@ window.PORTFOLIO = {
         },
         {
           titre: "Baccalauréat général",
+          icone: "file",
           sousTitre: "Spécialités Mathématiques & NSI",
           periode: "2023 – 2026",
           details: [
@@ -119,6 +121,7 @@ window.PORTFOLIO = {
         },
         {
           titre: "TUMO",
+          icone: "cube",
           sousTitre: "Initiation à la programmation et à la modélisation 3D",
           periode: "Oct. 2023 – juil. 2025",
           details: [
@@ -137,6 +140,7 @@ window.PORTFOLIO = {
       liste: [
         {
           titre: "TDI-Group",
+          icone: "briefcase",
           sousTitre: "Alternance BTS SIO",
           periode: "Depuis 2026",
           details: [
@@ -146,6 +150,7 @@ window.PORTFOLIO = {
         },
         {
           titre: "Mairie de Caluire",
+          icone: "wrench",
           sousTitre: "Stage d'observation · Métropole lyonnaise",
           periode: "Juin 2024",
           details: [
@@ -155,6 +160,7 @@ window.PORTFOLIO = {
         },
         {
           titre: "CGI",
+          icone: "code",
           sousTitre: "Stage d'observation · Lyon",
           periode: "Janv. – févr. 2023",
           details: [
