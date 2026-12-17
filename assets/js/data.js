@@ -875,14 +875,37 @@ window.PORTFOLIO = {
             ["Données de tendances", "Ventes Vinted et Google Trends, croisées avec la saison, pour repérer la demande qui monte"]
           ]}
         ]},
-        { titre: "Contenus et référencement", blocs: [
-          { type: "p", texte: "Pour attirer des visiteurs depuis les moteurs de recherche, le site propose des guides pratiques et une foire aux questions qui répondent aux recherches des revendeurs :" },
+        { titre: "Référencement naturel (SEO)", blocs: [
+          { type: "p", texte: "Un nouveau service n'a aucun visiteur : il faut d'abord être trouvé sur Google. Le travail a porté sur la technique des pages et sur leur contenu." },
+          { type: "tableau", entetes: ["Élément", "Rôle"], lignes: [
+            ["Titre et méta-description", "Chaque page a son titre et son résumé, écrits avec les mots que tapent les revendeurs, comme « quoi acheter pour revendre sur Vinted »"],
+            ["Adresses lisibles et balise canonique", "Une adresse claire par guide (/calculer-marge-vinted/) et une adresse de référence par page, pour éviter le contenu en double"],
+            ["Plan du site et robots.txt", "Le fichier sitemap.xml liste les 9 pages à indexer avec leur date de mise à jour ; la page de remerciement est exclue par une balise noindex"],
+            ["Données structurées (JSON-LD)", "Vocabulaire Schema.org : SoftwareApplication et Offer pour le service, FAQPage pour les 9 questions de l'accueil, Article pour chaque guide"],
+            ["Partage sur les réseaux (Open Graph)", "Titre, description et image 1200 × 630 affichés quand un lien vers Dripr est partagé"],
+            ["Pages légères", "Site vitrine en HTML, CSS et JavaScript, rapide à charger et déclaré en français : la vitesse compte aussi dans le classement"]
+          ]},
+          { type: "p", texte: "Côté contenu, le site propose des guides pratiques et une foire aux questions qui répondent aux recherches des revendeurs :" },
           { type: "liste", items: [
             "Que vendre ce mois-ci, et quoi acheter maintenant pour la saison suivante",
             "Où acheter pour revendre : vide-greniers, friperies, lots ou Vinted",
             "Calculer sa marge, avec tous les frais, sur un exemple chiffré",
             "L'achat-revente est-il légal, et comment déclarer ses ventes aux impôts"
           ]}
+        ]},
+        { titre: "Conformité RGPD", blocs: [
+          { type: "p", texte: "Dripr traite des données personnelles : e-mail, profil revendeur, achats et ventes saisis, import Gmail. Le principe suivi est la minimisation : ne collecter que ce qui fait marcher le service. Rien n'est vendu ni utilisé pour de la publicité." },
+          { type: "tableau", entetes: ["Exigence", "Mise en œuvre"], lignes: [
+            ["Information des utilisateurs", "Une page Confidentialité : responsable du traitement, données collectées et raison de chacune, base légale (l'exécution du service demandé)"],
+            ["Sous-traitants", "Liste des prestataires (Supabase, Vercel, Stripe, Google, Formspree) et encadrement des transferts hors de l'Union européenne"],
+            ["Durée de conservation", "Tant que le compte existe ; l'utilisateur peut supprimer son compte lui-même dans l'application, ce qui efface son profil, ses favoris et ses dépenses"],
+            ["Droits des personnes", "Accès, correction, suppression, export et opposition sur simple demande, avec recours possible auprès de la CNIL"],
+            ["Cookies", "Aucun cookie publicitaire ni de mesure d'audience : seul un cookie de session, nécessaire à la connexion, donc sans bandeau de consentement"],
+            ["Paiement", "Les données de carte ne passent jamais par Dripr : elles restent chez Stripe"],
+            ["Import Gmail", "Lecture seule des e-mails Vinted des 180 derniers jours ; seuls la date, l'article et le montant sont gardés, et l'accès à la boîte n'est pas conservé"],
+            ["Mentions légales", "Éditeur, directeur de la publication, hébergeur, paiements, propriété intellectuelle"]
+          ]},
+          { type: "note", texte: "Compétence du bloc 1 : « Développer la présence en ligne de l'organisation », en référençant le service et en tenant compte du cadre juridique." }
         ]},
         { titre: "Compétences mobilisées", blocs: [
           { type: "liste", items: [
@@ -892,7 +915,8 @@ window.PORTFOLIO = {
             "Paiement en ligne et gestion d'abonnements avec Stripe",
             "Exploitation de données de tendances (Vinted, Google Trends)",
             "Déploiement, hébergement et nom de domaine avec Vercel",
-            "Rédaction de contenus et référencement (SEO)"
+            "Référencement naturel (SEO) : balises, plan du site, données structurées et contenus",
+            "Conformité RGPD : information, droits des personnes, sous-traitants et cookies"
           ]}
         ]}
       ]
