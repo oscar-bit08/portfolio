@@ -158,13 +158,17 @@
      fill-rule="evenodd" : une zone entourée deux fois est vide. Le
      contour extérieur du « o » perce donc le disque, et son contour
      intérieur « rebouche » le centre : il reste un anneau évidé.
-     La barre du « b » est un tracé à part, car elle chevauche la boucle
-     (avec evenodd, le chevauchement serait percé).
+     Le « b » est un second tracé, en règle nonzero : la barre et le
+     contour extérieur de la boucle tournent dans le même sens (leur
+     chevauchement reste plein), le contour intérieur en sens inverse
+     (il creuse la boucle). Une seule forme : un dégradé la couvre sans
+     démarcation entre la barre et la boucle.
      ------------------------------------------------------------------- */
   const cercle = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0z`;
+  const cercleInverse = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 1 ${r * 2} 0a${r} ${r} 0 1 1 ${-r * 2} 0z`;
   const LOGO_FORMES = `
-    <path fill-rule="evenodd" d="${cercle(76, 76, 76)}${cercle(116, 76, 36)}${cercle(116, 76, 15)}${cercle(197, 78, 38)}${cercle(197, 78, 15)}"/>
-    <path d="M157 3h21v113h-21z"/>`;
+    <path fill-rule="evenodd" d="${cercle(76, 76, 76)}${cercle(116, 76, 36)}${cercle(116, 76, 15)}"/>
+    <path d="M157 3v113h21V3z${cercle(197, 78, 38)}${cercleInverse(197, 78, 15)}"/>`;
 
   /**
    * Petit logo « ob » d'une seule couleur (currentColor), pour la barre

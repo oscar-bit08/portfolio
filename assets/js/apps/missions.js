@@ -319,9 +319,10 @@
     ecran.innerHTML = `
       <!-- Phase 1 : démarrage -->
       <div class="maj-demarrage">
-        ${spinner()}
         <p class="maj-demarrage__texte">${OS.esc(M.demarrage)}</p>
         <p class="maj-demarrage__aide">Ne mettez pas votre ordinateur hors tension.</p>
+        <!-- Même barre de chargement que l'écran de démarrage du portfolio -->
+        <div class="loader maj-demarrage__barre" aria-hidden="true"><i></i></div>
       </div>
 
       <!-- Transition : la sphère et ses anneaux, puis on « plonge » dedans -->
@@ -496,6 +497,15 @@
     OS.$(".maj-quitter", ecran).addEventListener("click", () => fermer());
     OS.$(".maj-redemarrer", ecran).addEventListener("click", () => fermer({ redemarrer: true }));
 
+    /* (Re)lance le remplissage de la barre (même principe que oobe.js) */
+    function chargerBarre(ms) {
+      const barre = OS.$(".maj-demarrage__barre", ecran);
+      barre.style.setProperty("--duree", `${ms}ms`);
+      barre.classList.remove("is-loading");
+      void barre.offsetWidth;               // repart de zéro
+      barre.classList.add("is-loading");
+    }
+
     /* ----- Fermeture ----- */
     let fermeture = false;
     async function fermer({ redemarrer = false } = {}) {
@@ -506,7 +516,9 @@
         // Court écran « Redémarrage… » avant de revenir au bureau
         ecran.classList.add("is-redemarrage");
         OS.$(".maj-demarrage__texte", ecran).textContent = "Redémarrage…";
-        await OS.sleep(OS.reduceMotion ? 200 : 1600);
+        const duree = OS.reduceMotion ? 200 : 1600;
+        chargerBarre(duree);
+        await OS.sleep(duree);
       }
       ecran.classList.remove("is-visible");
       await OS.sleep(OS.reduceMotion ? 0 : 500);
@@ -534,7 +546,9 @@
     /* ----- Phase 1 : démarrage ----- */
     void ecran.offsetWidth;                 // force le calcul avant la transition
     ecran.classList.add("is-visible");
-    await OS.sleep(OS.reduceMotion ? 700 : 2600);
+    const dureeDemarrage = OS.reduceMotion ? 700 : 2600;
+    chargerBarre(dureeDemarrage);           // la barre est pleine quand la transition commence
+    await OS.sleep(dureeDemarrage);
     if (fermeture) return;
 
     /* ----- Transition : « Chargement de l'expérience en alternance » ----- */
